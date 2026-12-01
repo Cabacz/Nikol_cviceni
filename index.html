@@ -176,8 +176,8 @@ function playGameSound(kind){
  }catch(error){console.warn("Zvuk se nepodařilo přehrát:",error);}
 }
 function setSyncStatus(message,isError=false){const el=document.getElementById("syncStatus");if(el){el.textContent=message;el.style.color=isError?"#ffe1e5":"#fff";}}
-function emptySession(){return {answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},finished:false,written:false,report:null};}
-function normalizeSession(state){const s=state&&typeof state==="object"?state:{};return {answers:{q1:{...(s.answers?.q1||{})},q2:{...(s.answers?.q2||{})},q4:{...(s.answers?.q4||{})},q5:{...(s.answers?.q5||{})}},bonusAnswers:{...(s.bonusAnswers||{})},finished:!!s.finished,written:!!s.written,report:s.report||null};}
+function emptySession(){return {answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},timeCredits:[],finished:false,written:false,report:null};}
+function normalizeSession(state){const s=state&&typeof state==="object"?state:{};return {answers:{q1:{...(s.answers?.q1||{})},q2:{...(s.answers?.q2||{})},q4:{...(s.answers?.q4||{})},q5:{...(s.answers?.q5||{})}},bonusAnswers:{...(s.bonusAnswers||{})},timeCredits:Array.isArray(s.timeCredits)?s.timeCredits.filter(x=>x&&typeof x.id==="string"&&Number.isFinite(Date.parse(x.earnedAt))):[],finished:!!s.finished,written:!!s.written,report:s.report||null};}
 async function saveStudent(name){setSyncStatus("Ukládám odpovědi…");const {error}=await supabaseClient.from("student_progress").upsert({student_id:name,state:normalizeSession(sessions[name])},{onConflict:"student_id"});if(error){setSyncStatus("Chyba ukládání – zkontroluj připojení.",true);throw error;}setSyncStatus("Uloženo online ✓");}
 function saveActive(){const name=activeStudent;saveQueue=saveQueue.then(()=>saveStudent(name)).catch(error=>{console.error(error);setSyncStatus("Nepodařilo se uložit. Zkus obnovit připojení.",true);});return saveQueue;}
 async function loadStudent(name){setSyncStatus("Načítám uložený postup…");const {data,error}=await supabaseClient.from("student_progress").select("state").eq("student_id",name).maybeSingle();if(error){setSyncStatus("Chyba načítání – zkontroluj připojení.",true);throw error;}sessions[name]=data?normalizeSession(data.state):emptySession();if(!data){const {error:insertError}=await supabaseClient.from("student_progress").upsert({student_id:name,state:sessions[name]},{onConflict:"student_id"});if(insertError)throw insertError;}if(activeStudent===name){answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=sessions[name].finished;written=sessions[name].written;document.getElementById("written").checked=written;document.getElementById("finish").disabled=finished;document.getElementById("finish").textContent=finished?"Tvoje cvičení je hotové":"Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();}setSyncStatus("Postup načten ✓");}
@@ -224,27 +224,42 @@ function choose(group,i,v,row,opts){
 }
 function updateTimeBalance(){
  const el=document.getElementById("timeBalance");
- if(activeStudent!=="Nikol"){if(el)el.textContent="⏱️ Časový bonus je aktivní pouze pro Nikol.";return {earned:0,penalties:0,balance:0,perfect:0,errorCount:0};}
- const state=sessions[activeStudent]||emptySession();
- const checks=Object.keys(groups).map(group=>({label:group,items:groups[group],answers:state.answers?.[group]||{},expected:(i)=>correct(group,i)}));
- checks.push({label:"bonus",items:bonusQs,answers:state.bonusAnswers||{},expected:(i)=>bonusQs[i].a});
- let earned=0,penalties=0,perfect=0,errorCount=0;
+ if(activeStudent!=="Nikol"){if(el)el.textContent="⏱️ Časový bonus je aktivní pouze pro Nikol.";return {balance:0,credits:[]};}
+ const state=sessions.Nikol;
+ if(!Array.isArray(state.timeCredits))state.timeCredits=[];
+ const checks=Object.keys(groups).map(group=>({id:group,items:groups[group],answers:state.answers?.[group]||{},expected:(i)=>correct(group,i)}));
+ checks.push({id:"bonus",items:bonusQs,answers:state.bonusAnswers||{},expected:(i)=>bonusQs[i].a});
+ const now=Date.now(),week=7*24*60*60*1000;
  checks.forEach(exercise=>{
-  let answered=0,errors=0;
-  exercise.items.forEach((item,i)=>{
-   const given=exercise.answers[i];
-   if(given!==undefined){answered++;if(given!==exercise.expected(i))errors++;}
-  });
-  errorCount+=errors;
-  if(answered===exercise.items.length&&errors===0){earned+=10;perfect++;}
-  penalties+=Math.floor(errors/3)*10;
+  const complete=exercise.items.every((item,i)=>exercise.answers[i]!==undefined);
+  const perfect=complete&&exercise.items.every((item,i)=>exercise.answers[i]===exercise.expected(i));
+  if(perfect&&!state.timeCredits.some(x=>x.id===exercise.id)){
+   state.timeCredits.push({id:exercise.id,earnedAt:new Date(now).toISOString()});
+  }
  });
- const balance=earned-penalties;
- if(el){
-  const sign=balance>0?"+":balance<0?"−":"";
-  el.innerHTML="⏱️ Časový bonus: "+sign+Math.abs(balance)+" minut<small>"+perfect+" bezchybných cvičení · "+errorCount+" chyb celkem · srážky po 3 chybách v jednom cvičení</small>";
+ const credits=state.timeCredits.map(x=>({...x,expiresAt:Date.parse(x.earnedAt)+week})).filter(x=>x.expiresAt>now).sort((a,b)=>Date.parse(a.earnedAt)-Date.parse(b.earnedAt));
+ let penalties=0,errorCount=0;
+ checks.forEach(exercise=>{
+  let errors=0;
+  exercise.items.forEach((item,i)=>{const given=exercise.answers[i];if(given!==undefined&&given!==exercise.expected(i))errors++;});
+  errorCount+=errors;penalties+=Math.floor(errors/3)*10;
+ });
+ let remainingPenalty=penalties;
+ const activeCredits=credits.map(x=>({...x,remaining:10}));
+ for(const credit of activeCredits){
+  const used=Math.min(credit.remaining,remainingPenalty);
+  credit.remaining-=used;remainingPenalty-=used;
  }
- return {earned,penalties,balance,perfect,errorCount};
+ const available=activeCredits.filter(x=>x.remaining>0);
+ const balance=available.reduce((sum,x)=>sum+x.remaining,0);
+ const dateFmt=new Intl.DateTimeFormat("cs-CZ",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
+ const expiryText=available.length?available.map(x=>dateFmt.format(new Date(x.expiresAt))+" ("+x.remaining+" min)").join(" · "):"Žádné platné minuty";
+ const nextExpiry=available.length?Math.min(...available.map(x=>x.expiresAt)):null;
+ if(el){
+  const sign=balance>0?"+":"";
+  el.innerHTML="⏱️ Zbývá: "+sign+balance+" minut<small>Platnost jednotlivých odměn: "+expiryText+"</small><small>"+(nextExpiry?"Nejbližší konec platnosti: "+dateFmt.format(new Date(nextExpiry)):"Po získání odměny se zde zobrazí datum její expirace.")+"</small>";
+ }
+ return {balance,penalties,errorCount,credits:available};
 }
 function updateProgress(){
  const total=Object.values(groups).reduce((n,a)=>n+a.length,0);
