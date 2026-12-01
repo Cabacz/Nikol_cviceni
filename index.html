@@ -14,7 +14,7 @@
 .kicker{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;opacity:.9}.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.08;margin:8px 0}.hero p{max-width:470px;margin:8px 0 0;color:#f8f5ff}
 .student{display:flex;gap:10px;align-items:center;margin-top:18px;max-width:430px}.student input{background:#ffffffed;border:0;border-radius:12px;padding:12px 13px;width:100%;font:inherit;color:var(--ink)}
 [hidden]{display:none!important}.hero{padding-top:62px}.admin-toggle{position:absolute;right:14px;top:14px;z-index:2;border:1px solid #ffffff90;background:#ffffff20;color:#fff;border-radius:11px;padding:8px 11px;font:700 12px system-ui;cursor:pointer}.admin-login{position:relative;z-index:3;margin-top:16px;background:#fff;color:var(--ink);border-radius:15px;padding:14px;max-width:380px;box-shadow:0 8px 24px #30245b30}.admin-login input{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}#adminPanel{border:2px solid #b8a8ed}.admin-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.admin-card h3{margin:0 0 7px;font-size:17px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-stat{font-size:27px;font-weight:900;color:var(--purple)}.admin-wrong{font-size:13px;color:var(--muted);margin:5px 0}body.admin-mode #progressBox,body.admin-mode #playerActions,body.admin-mode #task1,body.admin-mode #task2,body.admin-mode #task3,body.admin-mode #task4,body.admin-mode #task5,body.admin-mode #bonus,body.admin-mode #turnMessage,body.admin-mode .student,body.admin-mode .hero>p{display:none!important}body.admin-mode #adminPanel{display:block!important}#result{display:none!important}
-.player-tab{border:1px solid #ffffff80;background:#ffffff20;color:#fff;padding:9px 14px;border-radius:12px;font-weight:800;cursor:pointer}.player-tab.active{background:#fff;color:var(--purple)}.player-tab:disabled{opacity:.7;cursor:default}
+.player-tab{border:1px solid #ffffff80;background:#ffffff20;color:#fff;padding:9px 14px;border-radius:12px;font-weight:800;cursor:pointer}.player-tab.active{background:#fff;color:var(--purple)}.player-tab:disabled{opacity:.7;cursor:default}.time-balance{display:inline-block;margin-top:12px;padding:8px 12px;border-radius:12px;background:#ffffff26;border:1px solid #ffffff70;color:#fff;font-weight:850;font-size:15px}.time-balance small{display:block;font-weight:500;font-size:11px;opacity:.9}
 .progressbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:15px 0;box-shadow:0 4px 16px #39305b08}.progressline{height:9px;background:#eeeaf9;border-radius:99px;overflow:hidden;margin-top:9px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#6957dc,#ed8eb4);width:0;transition:width .25s}
 section.task{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:14px 0;box-shadow:0 5px 18px #3a315b08}
 .taskhead{display:flex;gap:12px;align-items:flex-start}.num{flex:0 0 38px;height:38px;border-radius:13px;background:var(--lav);display:grid;place-items:center;color:var(--purple);font-weight:900}.task h2{font-size:19px;margin:2px 0 3px}.sub{color:var(--muted);font-size:14px;margin:0 0 14px}.chip{font-size:11px;font-weight:800;letter-spacing:.3px;background:#f8eefa;color:#8b4b92;padding:5px 9px;border-radius:99px;white-space:nowrap;margin-left:auto}
@@ -35,7 +35,7 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
  <div class="kicker">Malá škola plná zábavy ✨</div>
  <h1>Vyjmenovaná slova<br>po B a po S</h1>
  <p>Ahoj, Nikol! Čeká tě 5 úkolů. Čti pozorně, vybírej odpovědi a ukaž, co už umíš.</p>
- <div class="student" style="max-width:100%;flex-wrap:wrap"><span style="font-weight:700">Hraje:</span><button type="button" class="player-tab active" id="playerNikol">🌸 Nikol</button><button type="button" class="player-tab" id="playerNastenka">🌷 Nastěnka</button></div><p class="small" style="color:#fff;margin:10px 0 0">Každá hráčka má vlastní profil. Vyber si své jméno; můžeš pokračovat i na jiném zařízení.</p><p id="syncStatus" class="small" role="status" aria-live="polite" style="color:#fff;margin:8px 0 0">Připojuji online ukládání…</p>
+ <div class="student" style="max-width:100%;flex-wrap:wrap"><span style="font-weight:700">Hraje:</span><button type="button" class="player-tab active" id="playerNikol">🌸 Nikol</button><button type="button" class="player-tab" id="playerNastenka">🌷 Nastěnka</button></div><div id="timeBalance" class="time-balance" aria-live="polite">⏱️ Časový bonus: 0 minut</div><p class="small" style="color:#fff;margin:10px 0 0">Každá hráčka má vlastní profil. Vyber si své jméno; můžeš pokračovat i na jiném zařízení.</p><p id="syncStatus" class="small" role="status" aria-live="polite" style="color:#fff;margin:8px 0 0">Připojuji online ukládání…</p>
  <button type="button" id="adminToggle" class="admin-toggle">🔐 Administrátor</button>
  <div id="adminLogin" class="admin-login" hidden><label for="adminPassword">Heslo administrátora</label><input id="adminPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Zadej heslo"><div class="actions"><button type="button" class="primary" id="adminLoginButton">Odemknout</button><button type="button" class="secondary" id="adminCancel">Zrušit</button></div><p id="adminLoginMessage" class="small" aria-live="polite"></p></div>
 </header>
@@ -222,11 +222,34 @@ function choose(group,i,v,row,opts){
  playGameSound(v===right?"correct":"wrong");
  updateProgress();
 }
+function updateTimeBalance(){
+ const state=sessions[activeStudent]||emptySession();
+ const checks=Object.keys(groups).map(group=>({label:group,items:groups[group],answers:state.answers?.[group]||{},expected:(i)=>correct(group,i)}));
+ checks.push({label:"bonus",items:bonusQs,answers:state.bonusAnswers||{},expected:(i)=>bonusQs[i].a});
+ let earned=0,penalties=0,perfect=0,errorCount=0;
+ checks.forEach(exercise=>{
+  let answered=0,errors=0;
+  exercise.items.forEach((item,i)=>{
+   const given=exercise.answers[i];
+   if(given!==undefined){answered++;if(given!==exercise.expected(i))errors++;}
+  });
+  errorCount+=errors;
+  if(answered===exercise.items.length&&errors===0){earned+=10;perfect++;}
+  penalties+=Math.floor(errors/3)*10;
+ });
+ const balance=earned-penalties;
+ const el=document.getElementById("timeBalance");
+ if(el){
+  const sign=balance>0?"+":balance<0?"−":"";
+  el.innerHTML="⏱️ Časový bonus: "+sign+Math.abs(balance)+" minut<small>"+perfect+" bezchybných cvičení · "+errorCount+" chyb celkem · srážky po 3 chybách v jednom cvičení</small>";
+ }
+ return {earned,penalties,balance,perfect,errorCount};
+}
 function updateProgress(){
  const total=Object.values(groups).reduce((n,a)=>n+a.length,0);
  const done=Object.values(answers).reduce((n,a)=>n+Object.keys(a).length,0);
  document.getElementById("progressText").textContent=done+" z "+total+" odpovědí";
- document.getElementById("progress").style.width=(done/total*100)+"%";saveActive();
+ document.getElementById("progress").style.width=(done/total*100)+"%";updateTimeBalance();saveActive();
 }
 function scoreData(){
  let total=0,good=0,wrong=[];
@@ -313,7 +336,7 @@ function renderBonus(){
   root.append(row);
  });
 }
-function updateStars(){const n=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;document.getElementById("starCount").textContent="⭐ "+n+" z 6 hvězdiček";document.getElementById("starProgress").style.width=(n/6*100)+"%";document.getElementById("forestMessage").textContent=n===6?"Hurá! Lesní slavnost může začít! 🎉":n>=5?"Skvělé! Zvířátka už chystají slavnost! 🦉":n>=3?"Jde ti to! Lesní kamarádi mají radost. 🌳":"Pokračuj, lesní kamarádi ti fandí! 🐿️";}
+function updateStars(){updateTimeBalance();const n=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;document.getElementById("starCount").textContent="⭐ "+n+" z 6 hvězdiček";document.getElementById("starProgress").style.width=(n/6*100)+"%";document.getElementById("forestMessage").textContent=n===6?"Hurá! Lesní slavnost může začít! 🎉":n>=5?"Skvělé! Zvířátka už chystají slavnost! 🦉":n>=3?"Jde ti to! Lesní kamarádi mají radost. 🌳":"Pokračuj, lesní kamarádi ti fandí! 🐿️";}
 renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updatePlayerLocks();loadStudent("Nikol").catch(e=>{console.error(e);setSyncStatus("Nepodařilo se připojit k úložišti.",true);});
 document.getElementById("written").addEventListener("change",e=>{written=e.target.checked;sessions[activeStudent].written=written;saveActive();});
 document.getElementById("playerNikol").addEventListener("click",()=>switchStudent("Nikol"));
