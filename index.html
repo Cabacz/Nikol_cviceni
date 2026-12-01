@@ -1,3 +1,212 @@
 <!doctype html>
-<!-- See downloadable full application attachment; sync complete source next -->
-<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Nikol – Hravé učení</title><body><h1>Nikol – Hravé učení</h1><p>Úvodní soubor aplikace. Nahrání kompletního obsahu pokračuje.</p></body></html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#6757d9">
+<title>Nikol – Hravé učení</title>
+<style>
+:root{--ink:#252342;--muted:#6e6b86;--purple:#6757d9;--lav:#f0edff;--pink:#fff0f5;--mint:#eaf9f1;--red:#b42335;--redbg:#fff0f0;--green:#16794a;--line:#e7e4f2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#f4f1ff 0,#fff9fc 390px,#fff 100%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);line-height:1.5}
+.wrap{max-width:760px;margin:auto;padding:16px 14px 48px}.hero{background:linear-gradient(135deg,#6757d9,#9b75e8 65%,#f28db4);color:#fff;border-radius:26px;padding:24px 21px;box-shadow:0 12px 30px #6555bd30;position:relative;overflow:hidden}
+.hero:after{content:"✏️";font-size:92px;position:absolute;right:14px;bottom:2px;opacity:.22;transform:rotate(-18deg)}
+.kicker{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;opacity:.9}.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.08;margin:8px 0}.hero p{max-width:470px;margin:8px 0 0;color:#f8f5ff}
+.student{display:flex;gap:10px;align-items:center;margin-top:18px;max-width:430px}.student input{background:#ffffffed;border:0;border-radius:12px;padding:12px 13px;width:100%;font:inherit;color:var(--ink)}
+.progressbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:15px 0;box-shadow:0 4px 16px #39305b08}.progressline{height:9px;background:#eeeaf9;border-radius:99px;overflow:hidden;margin-top:9px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#6957dc,#ed8eb4);width:0;transition:width .25s}
+section.task{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:14px 0;box-shadow:0 5px 18px #3a315b08}
+.taskhead{display:flex;gap:12px;align-items:flex-start}.num{flex:0 0 38px;height:38px;border-radius:13px;background:var(--lav);display:grid;place-items:center;color:var(--purple);font-weight:900}.task h2{font-size:19px;margin:2px 0 3px}.sub{color:var(--muted);font-size:14px;margin:0 0 14px}.chip{font-size:11px;font-weight:800;letter-spacing:.3px;background:#f8eefa;color:#8b4b92;padding:5px 9px;border-radius:99px;white-space:nowrap;margin-left:auto}
+.item{border-top:1px solid #f0eef6;padding:12px 0}.item:first-child{border-top:0}.prompt{font-weight:650;margin-bottom:8px}
+.options{display:flex;flex-wrap:wrap;gap:8px}.opt{border:1.5px solid #ded9ee;background:#fff;border-radius:12px;padding:10px 14px;min-height:42px;font:inherit;color:var(--ink);cursor:pointer;touch-action:manipulation}.opt:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #a99df5;outline-offset:2px}.opt:disabled{cursor:default;opacity:1}.opt.chosen{border-color:var(--purple);background:var(--lav);font-weight:800}.opt.correct{border-color:#39a875;background:var(--mint);color:var(--green)}.opt.wrong{border-color:#e05a67;background:var(--redbg);color:var(--red);font-weight:800}
+.feedback{font-size:13px;font-weight:700;margin-top:7px;min-height:19px}.good{color:var(--green)}.bad{color:var(--red)}
+.story{background:#fff8e9;border:1px dashed #e8c77d;border-radius:15px;padding:15px;font-size:16px;line-height:1.8}.instruction{background:#f4f1ff;border-radius:13px;padding:12px 13px;font-size:14px;margin:12px 0}.writebox{margin-top:12px;border:1.5px dashed #c9c3df;border-radius:13px;padding:12px;color:var(--muted);font-size:13px}.writebox div{height:25px;border-bottom:1px solid #e8e4f1}
+textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12px;padding:12px;font:inherit;resize:vertical;color:var(--ink)}
+.primary,.secondary{border:0;border-radius:13px;padding:12px 16px;font:700 15px system-ui;cursor:pointer}.primary{background:var(--purple);color:#fff}.secondary{background:var(--lav);color:var(--purple)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.result{display:none;background:linear-gradient(135deg,#f0edff,#fff0f5);border:1px solid #ded7fa;border-radius:20px;padding:20px;margin-top:18px}.score{font-size:42px;font-weight:900;color:var(--purple);line-height:1.1}.small{font-size:13px;color:var(--muted)}.foot{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}
+@media(min-width:600px){.wrap{padding-top:25px}.hero{padding:30px}.task{padding:22px!important}.opt:hover:not(:disabled){border-color:var(--purple)}}
+@media print{body{background:#fff}.hero{box-shadow:none}.actions,.progressbox{display:none}.task{break-inside:avoid;box-shadow:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="kicker">Malá škola plná zábavy ✨</div>
+ <h1>Vyjmenovaná slova<br>po B a po S</h1>
+ <p>Ahoj, Nikol! Čeká tě 5 úkolů. Čti pozorně, vybírej odpovědi a ukaž, co už umíš.</p>
+ <div class="student"><label for="student">Jméno:</label><input id="student" placeholder="Nikol" value="Nikol"></div>
+</header>
+<div class="progressbox">
+ <div style="display:flex;justify-content:space-between;gap:10px"><strong>Tvůj postup</strong><span id="progressText" class="small">0 z 4 odpovědí</span></div>
+ <div class="progressline"><span id="progress"></span></div>
+ <div class="small" style="margin-top:7px">Vybraná odpověď už nejde změnit. Po dokončení uvidíš, co se povedlo.</div>
+</div>
+
+<section class="task" id="task1">
+ <div class="taskhead"><div class="num">1</div><div><h2>Doplň i / y ve slovních spojeních</h2><p class="sub">Vyber správné písmenko u každého slovního spojení.</p></div><span class="chip">B + S</span></div>
+ <div id="q1"></div>
+</section>
+<section class="task" id="task2">
+ <div class="taskhead"><div class="num">2</div><div><h2>Vyber správné slovo</h2><p class="sub">Přečti si větu a ťukni na správnou možnost.</p></div><span class="chip">VĚTY</span></div>
+ <div id="q2"></div>
+</section>
+<section class="task" id="task3">
+ <div class="taskhead"><div class="num">3</div><div><h2>Najdi chyby a přepiš celý text</h2><p class="sub">Tento úkol vypracuj do sešitu nebo na papír.</p></div><span class="chip">DO SEŠITU ✍️</span></div>
+ <div class="instruction"><strong>Tvůj úkol:</strong> Pozorně si přečti celý text. Najdi pravopisné chyby, zakroužkuj je a potom celý opravený text přepiš do sešitu nebo na papír. Neopisuj jen chybná slova – přepiš celý text.</div>
+ <div class="story">V sobotu jsme šli s tatínkem do lesa. U cesty rostla voňavá bilina. Na větvi seděl bistrý ptáček a pod stromem se pásl malý bíček. Tatínek mi připomněl, že mám bít potichu, abych zvířata nevyplašil. Do krmítka jsme nasipali zrní a chvíli jsme slišeli zpěv sýkorek. Když jsme se vraceli, maminka doma připravila chleba s čerstvým sírem. Večer jsme si povídali o tom, proč se sirové maso musí dobře tepelně upravit.</div>
+ <div class="writebox"><strong>Až budeš hotová, zaškrtni:</strong><br><label style="display:flex;gap:9px;align-items:center;margin-top:10px;color:var(--ink)"><input type="checkbox" id="written"> Celý opravený text jsem přepsala do sešitu nebo na papír.</label></div>
+ <details class="small" style="margin-top:10px"><summary style="cursor:pointer">Řešení pro rodiče</summary><p>bylina, bystrý, býček, být, nasypali, slyšeli, sýrem, syrové.</p></details>
+</section>
+<section class="task" id="task4">
+ <div class="taskhead"><div class="num">4</div><div><h2>Rozhodni, které písmeno patří do slova</h2><p class="sub">Doplň i nebo y – tentokrát v krátkých větách.</p></div><span class="chip">B + S</span></div>
+ <div id="q4"></div>
+</section>
+<section class="task" id="task5">
+ <div class="taskhead"><div class="num">5</div><div><h2>Slovní detektiv</h2><p class="sub">Poznej, po kterém písmenu se učíme vyjmenovaná slova.</p></div><span class="chip">DETEKTIV</span></div>
+ <div id="q5"></div>
+</section>
+<section class="task" id="bonus">
+ <div class="taskhead"><div class="num">★</div><div><h2>Bonus: Zachraň lesní slavnost! 🦉</h2><p class="sub">Lesní zvířátka chystají slavnost, ale popletla si i/y. Pomůžeš jim?</p></div><span class="chip">BONUSOVÁ HRA</span></div>
+ <div class="instruction">Vyber správné slovo. Za každou správnou odpověď získáš jednu hvězdičku. Když nasbíráš alespoň 5 hvězdiček, lesní slavnost může začít! 🎉</div>
+ <div id="bonusQuestions"></div>
+ <div class="progressbox" style="margin-bottom:0"><strong id="starCount">⭐ 0 z 6 hvězdiček</strong><div class="progressline"><span id="starProgress"></span></div><p id="forestMessage" class="small" style="margin:8px 0 0">Zvířátka ti drží palce!</p></div>
+</section>
+<div class="actions">
+ <button class="primary" id="finish">Dokončit a ukázat výsledek</button>
+ <button class="secondary" id="print">Vytisknout cvičení</button>
+</div>
+<div class="result" id="result">
+ <div class="small" style="font-weight:800;text-transform:uppercase;letter-spacing:1px">Výsledek procvičování</div>
+ <div class="score" id="score">0 %</div>
+ <h2 id="message">Skvělá práce!</h2>
+ <p id="details"></p>
+ <div class="actions"><button class="primary" id="download">Stáhnout výsledek pro rodiče</button><button class="secondary" id="printResult">Vytisknout výsledek</button></div>
+ <p class="small">Výsledek se automaticky nikam neposílá. Stáhni soubor a pošli ho rodiči, nebo mu ukaž tuto obrazovku.</p>
+</div>
+<div class="foot">Držíme ti palce, Nikol! 🌷 Každá chyba je příležitost naučit se něco nového.</div>
+</div>
+<script>
+const groups = {
+ q1:[
+ ["malý b_strý chlapec","y","bystř-"],
+ ["voňavá b_lina","y","bylina"],
+ ["nový ob_vatel města","y","obyvatel"],
+ ["chtěl b_t potichu","y","být"],
+ ["velká b_tva","i","bitva"],
+ ["hladový s_n","y","syn"],
+ ["čerstvý s_r","y","sýr"],
+ ["s_pat písek na chodník","y","sypat"],
+ ["žlutá s_korka na větvi","ý","sýkorka"],
+ ["silná s_la větru","í","síla"],
+ ["s_rové maso","y","syrové"],
+ ["př_být na váze","y","přibýt"]
+ ],
+ q2:[
+ ["Na zahradě roste voňavá ___.",["bylina","bilina"],0],
+ ["Maminka koupila čerstvý ___.",["sír","sýr"],1],
+ ["V zimě budeme ___ chodník pískem.",["sypat","sipat"],0],
+ ["Můj bratr je velmi ___.",["bystrý","bistrý"],0],
+ ["Ptáček na větvi byla malá ___.",["sýkorka","sikorka"],0]
+ ],
+ q4:[
+ ["Na louce rostla léčivá b_lina.", "y","bylina"],
+ ["Dědeček bude zítra b_t doma.", "y","být"],
+ ["K obědu jsme měli s_r a brambory.", "y","sýr"],
+ ["Děti s_paly písek do kyblíku.", "y","sypaly"],
+ ["V lese jsme zahlédli malého s_čka.","ý","sýčka"],
+ ["Na stromě seděla s_kora.","ý","sýkora"]
+ ],
+ q5:[
+ ["být","B"],["sytý","S"],["bydlit","B"],["sýr","S"],["obyvatel","B"],["sypat","S"],["býk","B"],["syčet","S"]
+ ]
+};
+const answers={q1:{},q2:{},q4:{},q5:{}};
+let finished=false, written=false;
+const bonusQs=[
+ {q:"Veverka si schovala oříšky, aby b_la připravená na zimu.",opts:["byla","bila"],a:"byla",why:"Slovo byla souvisí se slovesem být."},
+ {q:"Ježek našel v trávě voňavou b_linu.",opts:["bilinu","bylinu"],a:"bylinu",why:"Bylina patří mezi vyjmenovaná slova po B."},
+ {q:"Sýkorka si přišla nas_pat zrní.",opts:["nasypat","nasipat"],a:"nasypat",why:"Sypat patří mezi vyjmenovaná slova po S."},
+ {q:"Medvěd měl po obědě plné b_ško.",opts:["bříško","břiško"],a:"bříško",why:"Tady píšeme měkké i – nejde o vyjmenované slovo."},
+ {q:"Na pařezu ležel kousek tvrdého s_ra.",opts:["sýra","síra"],a:"sýra",why:"Sýr patří mezi vyjmenovaná slova po S."},
+ {q:"Veverka byla velmi b_strá a všechno rychle pochopila.",opts:["bistrá","bystrá"],a:"bystrá",why:"Bystrý patří mezi vyjmenovaná slova po B."}
+];
+const bonusAnswers={};
+function renderChoice(group, target){
+ const root=document.getElementById(target); root.innerHTML="";
+ groups[group].forEach((q,i)=>{
+  const row=document.createElement("div");row.className="item";
+  const prompt=document.createElement("div");prompt.className="prompt";prompt.textContent=(i+1)+". "+q[0];row.append(prompt);
+  const opts=document.createElement("div");opts.className="options";
+  const choices=group==="q1"?["i","í","y","ý"]:group==="q2"?q[1]:group==="q4"?["i","í","y","ý"]:["B","S"];
+  choices.forEach((v,j)=>{
+   const b=document.createElement("button");b.className="opt";b.type="button";b.textContent=v;
+   b.addEventListener("click",()=>choose(group,i,v,row,opts));opts.append(b);
+  });
+  const fb=document.createElement("div");fb.className="feedback";fb.id=group+"fb"+i;
+  row.append(opts,fb);root.append(row);
+ });
+}
+function correct(group,i){return group==="q1"?groups.q1[i][1]:group==="q2"?groups.q2[i][1][groups.q2[i][2]]:group==="q4"?groups.q4[i][1]:groups.q5[i][1]}
+function choose(group,i,v,row,opts){
+ if(finished||answers[group][i]!==undefined)return;
+ answers[group][i]=v;
+ const right=correct(group,i);
+ [...opts.children].forEach(b=>{b.disabled=true;if(b.textContent===v)b.classList.add(v===right?"correct":"wrong")});
+ const fb=document.getElementById(group+"fb"+i);
+ fb.textContent=v===right?"✓ Správně!":"✗ Tohle není správně.";
+ fb.className="feedback "+(v===right?"good":"bad");
+ updateProgress();
+}
+function updateProgress(){
+ const total=Object.values(groups).reduce((n,a)=>n+a.length,0);
+ const done=Object.values(answers).reduce((n,a)=>n+Object.keys(a).length,0);
+ document.getElementById("progressText").textContent=done+" z "+total+" odpovědí";
+ document.getElementById("progress").style.width=(done/total*100)+"%";
+}
+function scoreData(){
+ let total=0,good=0,wrong=[];
+ for(const group of Object.keys(groups)){
+  groups[group].forEach((q,i)=>{total++;if(answers[group][i]===correct(group,i))good++;else wrong.push({group,index:i+1,question:q[0],given:answers[group][i]??"Nezodpovězeno",correct:correct(group,i)});});
+ }
+ return {total,good,wrong};
+}
+function finish(){
+ if(finished)return;finished=true;
+ const s=scoreData(),pct=Math.round(s.good/s.total*100);
+ document.getElementById("score").textContent=pct+" %";
+ document.getElementById("message").textContent=pct===100?"Fantastické! Všechno správně! 🌟":pct>=75?"Výborná práce! Jen pár drobností.":"Dobrá snaha! Pojďme si chyby ještě procvičit.";
+ document.getElementById("details").textContent="Správně "+s.good+" z "+s.total+" odpovědí. "+(s.wrong.length?"Chybné nebo nevyplněné odpovědi jsou označené červeně v jednotlivých cvičeních.":"Všechny uzavřené otázky máš správně!")+" "+(document.getElementById("written").checked?"Písemný úkol je označen jako hotový.":"Písemný úkol zatím není označen jako hotový.");
+ document.getElementById("result").style.display="block";document.getElementById("result").scrollIntoView({behavior:"smooth"});
+ const bonusGood=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;
+ document.getElementById("details").textContent += " Bonusová hra: "+bonusGood+"/6 hvězdiček.";
+ window.finalReport={name:document.getElementById("student").value||"Nikol",...s,written:document.getElementById("written").checked,percent:pct,bonusGood,bonusWrong:bonusQs.map((q,i)=>({question:q.q,given:bonusAnswers[i]??"Nezodpovězeno",correct:q.a})).filter((q,i)=>q.given!==q.correct)};
+ document.getElementById("finish").disabled=true;document.getElementById("finish").textContent="Výsledek je hotový";
+}
+function renderBonus(){
+ const root=document.getElementById("bonusQuestions");
+ bonusQs.forEach((q,i)=>{
+  const row=document.createElement("div");row.className="item";
+  const prompt=document.createElement("div");prompt.className="prompt";prompt.textContent=(i+1)+". "+q.q;row.append(prompt);
+  const opts=document.createElement("div");opts.className="options";
+  q.opts.forEach(v=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=v;b.addEventListener("click",()=>{
+   if(finished||bonusAnswers[i]!==undefined)return;
+   bonusAnswers[i]=v;
+   [...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===v)x.classList.add(v===q.a?"correct":"wrong")});
+   const fb=document.createElement("div");fb.className="feedback "+(v===q.a?"good":"bad");fb.textContent=(v===q.a?"✓ Hvězdička pro tebe! ":"✗ Správně je: "+q.a+". ")+q.why;row.append(fb);updateStars();
+  });opts.append(b)});
+  row.append(opts);root.append(row);
+ });
+}
+function updateStars(){const n=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;document.getElementById("starCount").textContent="⭐ "+n+" z 6 hvězdiček";document.getElementById("starProgress").style.width=(n/6*100)+"%";document.getElementById("forestMessage").textContent=n===6?"Hurá! Lesní slavnost může začít! 🎉":n>=5?"Skvělé! Zvířátka už chystají slavnost! 🦉":n>=3?"Jde ti to! Lesní kamarádi mají radost. 🌳":"Pokračuj, lesní kamarádi ti fandí! 🐿️";}
+renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();
+document.getElementById("written").addEventListener("change",e=>written=e.target.checked);
+document.getElementById("finish").addEventListener("click",finish);
+document.getElementById("print").addEventListener("click",()=>window.print());
+document.getElementById("printResult").addEventListener("click",()=>window.print());
+document.getElementById("download").addEventListener("click",()=>{
+ if(!window.finalReport)finish();
+ const r=window.finalReport;
+ const lines=[`Výsledek – ${r.name}`,`Úspěšnost: ${r.good}/${r.total} (${r.percent} %)`,`Písemný úkol: ${r.written?"označen jako hotový":"neoznačen"}`,`Bonusová hra: ${r.bonusGood}/6 hvězdiček`,"","Chybné nebo nezodpovězené odpovědi:",...r.wrong.map(x=>`${x.group} – otázka ${x.index}: ${x.question} | odpověď: ${x.given} | správně: ${x.correct}`),"","Bonus – chybné nebo nezodpovězené odpovědi:",...r.bonusWrong.map(x=>`${x.question} | odpověď: ${x.given} | správně: ${x.correct}`)];
+ const blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download="vysledek-procvicovani-Nikol.txt";a.click();URL.revokeObjectURL(url);
+});
+</script>
+</body></html>
