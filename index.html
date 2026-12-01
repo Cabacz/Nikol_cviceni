@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6757d9">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <title>Nikol – Hravé učení</title>
 <style>
 :root{--ink:#252342;--muted:#6e6b86;--purple:#6757d9;--lav:#f0edff;--pink:#fff0f5;--mint:#eaf9f1;--red:#b42335;--redbg:#fff0f0;--green:#16794a;--line:#e7e4f2}
@@ -34,7 +35,7 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
  <div class="kicker">Malá škola plná zábavy ✨</div>
  <h1>Vyjmenovaná slova<br>po B a po S</h1>
  <p>Ahoj, Nikol! Čeká tě 5 úkolů. Čti pozorně, vybírej odpovědi a ukaž, co už umíš.</p>
- <div class="student" style="max-width:100%;flex-wrap:wrap"><span style="font-weight:700">Hraje:</span><button type="button" class="player-tab active" id="playerNikol">🌸 Nikol</button><button type="button" class="player-tab" id="playerNastenka">🌷 Nastěnka</button></div><p class="small" style="color:#fff;margin:10px 0 0">Nejdřív hraje Nikol, potom Nastěnka. Hotový profil se uzamkne, aby druhá neviděla jeho odpovědi.</p>
+ <div class="student" style="max-width:100%;flex-wrap:wrap"><span style="font-weight:700">Hraje:</span><button type="button" class="player-tab active" id="playerNikol">🌸 Nikol</button><button type="button" class="player-tab" id="playerNastenka">🌷 Nastěnka</button></div><p class="small" style="color:#fff;margin:10px 0 0">Každá hráčka má vlastní profil. Vyber si své jméno; můžeš pokračovat i na jiném zařízení.</p><p id="syncStatus" class="small" role="status" aria-live="polite" style="color:#fff;margin:8px 0 0">Připojuji online ukládání…</p>
  <button type="button" id="adminToggle" class="admin-toggle">🔐 Administrátor</button>
  <div id="adminLogin" class="admin-login" hidden><label for="adminPassword">Heslo administrátora</label><input id="adminPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Zadej heslo"><div class="actions"><button type="button" class="primary" id="adminLoginButton">Odemknout</button><button type="button" class="secondary" id="adminCancel">Zrušit</button></div><p id="adminLoginMessage" class="small" aria-live="polite"></p></div>
 </header>
@@ -133,7 +134,20 @@ let bonusAnswers=sessions[activeStudent].bonusAnswers;
 let finished=false,written=false;
 let adminMode=false;
 let adminAttempts=0;
-const ADMIN_PASSWORD="605487406";
+const SUPABASE_URL="https://zasgggurozpsktgxlpwu.supabase.co";
+const SUPABASE_PUBLISHABLE_KEY=String.fromCharCode(115,98,95,112,117,98,108,105,115,104,97,98,108,101,95,90,76,118,115,85,52,121,86,86,97,67,76,103,119,102,107,108,77,100,65,51,65,95,66,114,69,100,116,57,87,68);
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+const ADMIN_FUNCTION_URL=SUPABASE_URL+"/functions/v1/admin-gateway";
+let adminToken=sessionStorage.getItem("nikolAdminSession")||"",saveQueue=Promise.resolve();
+function setSyncStatus(message,isError=false){const el=document.getElementById("syncStatus");if(el){el.textContent=message;el.style.color=isError?"#ffe1e5":"#fff";}}
+function emptySession(){return {answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},finished:false,written:false,report:null};}
+function normalizeSession(state){const s=state&&typeof state==="object"?state:{};return {answers:{q1:{...(s.answers?.q1||{})},q2:{...(s.answers?.q2||{})},q4:{...(s.answers?.q4||{})},q5:{...(s.answers?.q5||{})}},bonusAnswers:{...(s.bonusAnswers||{})},finished:!!s.finished,written:!!s.written,report:s.report||null};}
+async function saveStudent(name){setSyncStatus("Ukládám odpovědi…");const {error}=await supabaseClient.from("student_progress").upsert({student_id:name,state:normalizeSession(sessions[name])},{onConflict:"student_id"});if(error){setSyncStatus("Chyba ukládání – zkontroluj připojení.",true);throw error;}setSyncStatus("Uloženo online ✓");}
+function saveActive(){saveQueue=saveQueue.then(()=>saveStudent(activeStudent)).catch(error=>{console.error(error);setSyncStatus("Nepodařilo se uložit. Zkus obnovit připojení.",true);});return saveQueue;}
+async function loadStudent(name){setSyncStatus("Načítám uložený postup…");const {data,error}=await supabaseClient.from("student_progress").select("state").eq("student_id",name).maybeSingle();if(error){setSyncStatus("Chyba načítání – zkontroluj připojení.",true);throw error;}sessions[name]=data?normalizeSession(data.state):emptySession();if(!data){const {error:insertError}=await supabaseClient.from("student_progress").upsert({student_id:name,state:sessions[name]},{onConflict:"student_id"});if(insertError)throw insertError;}if(activeStudent===name){answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=sessions[name].finished;written=sessions[name].written;document.getElementById("written").checked=written;document.getElementById("finish").disabled=finished;document.getElementById("finish").textContent=finished?"Tvoje cvičení je hotové":"Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();}setSyncStatus("Postup načten ✓");}
+async function adminRequest(action,extra={}){const response=await fetch(ADMIN_FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY,"x-admin-session":adminToken},body:JSON.stringify({action,...extra})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Administrátorský požadavek selhal.");return result;}
+async function loadAdminProfiles(){const result=await adminRequest("load");for(const row of result.profiles||[])sessions[row.student_id]=normalizeSession(row.state);renderAdminDashboard();}
+
 const bonusQs=[
  {q:"Veverka si schovala oříšky, aby b_la připravená na zimu.",opts:["byla","bila"],a:"byla",why:"Slovo byla souvisí se slovesem být."},
  {q:"Ježek našel v trávě voňavou b_linu.",opts:["bilinu","bylinu"],a:"bylinu",why:"Bylina patří mezi vyjmenovaná slova po B."},
@@ -175,7 +189,7 @@ function updateProgress(){
  const total=Object.values(groups).reduce((n,a)=>n+a.length,0);
  const done=Object.values(answers).reduce((n,a)=>n+Object.keys(a).length,0);
  document.getElementById("progressText").textContent=done+" z "+total+" odpovědí";
- document.getElementById("progress").style.width=(done/total*100)+"%";
+ document.getElementById("progress").style.width=(done/total*100)+"%";saveActive();
 }
 function scoreData(){
  let total=0,good=0,wrong=[];
@@ -190,8 +204,7 @@ function finish(){
  sessions[activeStudent].finished=true;sessions[activeStudent].written=document.getElementById("written").checked;
  sessions[activeStudent].report={name:activeStudent,...sc,written:sessions[activeStudent].written,percent:pct,bonusGood,bonusWrong:bonusQs.map((q,i)=>({question:q.q,given:bonusAnswers[i]??"Nezodpovězeno",correct:q.a})).filter(q=>q.given!==q.correct)};
  document.getElementById("finish").disabled=true;document.getElementById("finish").textContent="Hotovo – čekáme na druhou";
- updateTurnMessage();updatePlayerLocks();
- document.getElementById("turnMessage").textContent=sessions.Nikol.finished&&sessions.Nastěnka.finished?"Obě hráčky dokončily cvičení. Výsledky může zobrazit pouze Pan Administrátor.":activeStudent+" má hotovo! Přepni na druhou hráčku. Výsledky zůstávají skryté.";
+ updateTurnMessage();updatePlayerLocks();saveActive();
 }
 function updateTurnMessage(){
  const n=sessions.Nikol.finished,t=sessions.Nastěnka.finished,el=document.getElementById("turnMessage");if(!el)return;
@@ -220,20 +233,13 @@ function openAdminLogin(){
  if(adminMode){leaveAdmin();return;}
  document.getElementById("adminLogin").hidden=false;document.getElementById("adminPassword").value="";document.getElementById("adminLoginMessage").textContent="Heslo je určeno pouze rodiči.";document.getElementById("adminPassword").focus();
 }
-function loginAdmin(){
- if(document.getElementById("adminPassword").value!==ADMIN_PASSWORD){
-  adminAttempts++;document.getElementById("adminLoginMessage").textContent=adminAttempts>=5?"Nesprávné heslo. Obnov stránku a zkus to znovu.":"Nesprávné heslo. Zkus to znovu.";
-  if(adminAttempts>=5)document.getElementById("adminLoginButton").disabled=true;return;
- }
- adminMode=true;document.getElementById("adminLogin").hidden=true;document.getElementById("adminToggle").textContent="🔓 Administrátor";document.body.classList.add("admin-mode");document.getElementById("adminPanel").hidden=false;renderAdminDashboard();document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
-}
-function leaveAdmin(){
- adminMode=false;document.body.classList.remove("admin-mode");document.getElementById("adminPanel").hidden=true;document.getElementById("adminToggle").textContent="🔐 Administrátor";document.getElementById("adminLogin").hidden=true;
-}
+async function loginAdmin(){const button=document.getElementById("adminLoginButton"),password=document.getElementById("adminPassword").value;button.disabled=true;document.getElementById("adminLoginMessage").textContent="Ověřuji heslo…";try{const response=await fetch(ADMIN_FUNCTION_URL,{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({action:"login",password})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Přihlášení se nezdařilo.");adminToken=result.token;sessionStorage.setItem("nikolAdminSession",adminToken);await loadAdminProfiles();adminMode=true;document.getElementById("adminLogin").hidden=true;document.getElementById("adminToggle").textContent="🔓 Administrátor";document.body.classList.add("admin-mode");document.getElementById("adminPanel").hidden=false;document.getElementById("adminPanel").scrollIntoView({behavior:"smooth");}catch(error){adminAttempts++;document.getElementById("adminLoginMessage").textContent=error.message||"Přihlášení se nezdařilo.";if(adminAttempts>=8)document.getElementById("adminLoginButton").disabled=true;}finally{button.disabled=false;}}
+async function leaveAdmin(){try{if(adminToken)await adminRequest("logout");}catch(e){console.warn(e);}adminToken="";sessionStorage.removeItem("nikolAdminSession");adminMode=false;document.body.classList.remove("admin-mode");document.getElementById("adminPanel").hidden=true;document.getElementById("adminToggle").textContent="🔐 Administrátor";document.getElementById("adminLogin").hidden=true;}
 function emptySession(){return {answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},finished:false,written:false,report:null};}
 function resetPlayer(name){
  if(!adminMode||!window.confirm("Opravdu chceš vymazat celý test hráčky "+name+"?"))return;
  sessions[name]=emptySession();
+ adminRequest("reset",{student:name}).then(()=>loadAdminProfiles()).catch(e=>alert(e.message));
  activeStudent=name;answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=false;written=false;
  document.getElementById("playerNikol").classList.toggle("active",name==="Nikol");document.getElementById("playerNastenka").classList.toggle("active",name==="Nastěnka");
  document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";
@@ -242,17 +248,10 @@ function resetPlayer(name){
 }
 function resetAll(){
  if(!adminMode||!window.confirm("Opravdu vymazat výsledky a odpovědi obou hráček? Tuto akci nelze vrátit."))return;
- sessions.Nikol=emptySession();sessions.Nastěnka=emptySession();activeStudent="Nikol";document.getElementById("playerNikol").classList.add("active");document.getElementById("playerNastenka").classList.remove("active");answers=sessions[activeStudent].answers;bonusAnswers=sessions[activeStudent].bonusAnswers;finished=false;written=false;document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();updatePlayerLocks();renderAdminDashboard();
+ sessions.Nikol=emptySession();sessions.Nastěnka=emptySession();adminRequest("reset",{student:"all"}).then(()=>loadAdminProfiles()).catch(e=>alert(e.message));activeStudent="Nikol";document.getElementById("playerNikol").classList.add("active");document.getElementById("playerNastenka").classList.remove("active");answers=sessions[activeStudent].answers;bonusAnswers=sessions[activeStudent].bonusAnswers;finished=false;written=false;document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();updatePlayerLocks();renderAdminDashboard();
 }
-function updatePlayerLocks(){
- document.getElementById("playerNikol").disabled=sessions.Nikol.finished;
- document.getElementById("playerNastenka").disabled=!sessions.Nikol.finished||sessions.Nastěnka.finished;
-}
-function switchStudent(name){
- if(adminMode||name===activeStudent)return;
- if(name==="Nastěnka"&&!sessions.Nikol.finished){alert("Nastěnka začne, až Nikol dokončí své cvičení.");return;}
- if(name==="Nikol"&&sessions.Nikol.finished){alert("Nikol má svůj test uzamčený. Odemknout nebo resetovat ho může pouze Pan Administrátor.");return;}
- activeStudent=name;answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=sessions[name].finished;written=sessions[name].written;
+function updatePlayerLocks(){document.getElementById("playerNikol").disabled=false;document.getElementById("playerNastenka").disabled=false;}
+async function switchStudent(name){if(adminMode||name===activeStudent)return;await saveActive();activeStudent=name;try{await loadStudent(name);}catch(e){console.error(e);setSyncStatus("Nepodařilo se načíst profil.",true);}answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=sessions[name].finished;written=sessions[name].written;
  document.getElementById("playerNikol").classList.toggle("active",name==="Nikol");document.getElementById("playerNastenka").classList.toggle("active",name==="Nastěnka");
  document.getElementById("finish").disabled=finished;document.getElementById("finish").textContent=finished?"Tvoje cvičení je hotové":"Dokončit a ukázat výsledek";document.getElementById("written").checked=written;
  renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();updatePlayerLocks();
@@ -269,7 +268,7 @@ function renderBonus(){
    if(finished||bonusAnswers[i]!==undefined)return;
    bonusAnswers[i]=v;
    [...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===v)x.classList.add(v===q.a?"correct":"wrong")});
-   const fb=document.createElement("div");fb.className="feedback "+(v===q.a?"good":"bad");fb.textContent=(v===q.a?"✓ Hvězdička pro tebe! ":"✗ Správně je: "+q.a+". ")+q.why;row.append(fb);updateStars();
+   const fb=document.createElement("div");fb.className="feedback "+(v===q.a?"good":"bad");fb.textContent=(v===q.a?"✓ Hvězdička pro tebe! ":"✗ Správně je: "+q.a+". ")+q.why;row.append(fb);updateStars();saveActive();
   });opts.append(b)});
   row.append(opts);
   if(bonusAnswers[i]!==undefined){const fb=document.createElement("div");fb.className="feedback "+(bonusAnswers[i]===q.a?"good":"bad");fb.textContent=(bonusAnswers[i]===q.a?"✓ Hvězdička pro tebe! ":"✗ Správně je: "+q.a+". ")+q.why;row.append(fb);}
@@ -277,8 +276,8 @@ function renderBonus(){
  });
 }
 function updateStars(){const n=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;document.getElementById("starCount").textContent="⭐ "+n+" z 6 hvězdiček";document.getElementById("starProgress").style.width=(n/6*100)+"%";document.getElementById("forestMessage").textContent=n===6?"Hurá! Lesní slavnost může začít! 🎉":n>=5?"Skvělé! Zvířátka už chystají slavnost! 🦉":n>=3?"Jde ti to! Lesní kamarádi mají radost. 🌳":"Pokračuj, lesní kamarádi ti fandí! 🐿️";}
-renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updatePlayerLocks();
-document.getElementById("written").addEventListener("change",e=>{written=e.target.checked;sessions[activeStudent].written=written;});
+renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updatePlayerLocks();loadStudent("Nikol").catch(e=>{console.error(e);setSyncStatus("Nepodařilo se připojit k úložišti.",true);});
+document.getElementById("written").addEventListener("change",e=>{written=e.target.checked;sessions[activeStudent].written=written;saveActive();});
 document.getElementById("playerNikol").addEventListener("click",()=>switchStudent("Nikol"));
 document.getElementById("playerNastenka").addEventListener("click",()=>switchStudent("Nastěnka"));
 document.getElementById("adminToggle").addEventListener("click",openAdminLogin);
