@@ -12,6 +12,7 @@
 .hero:after{content:"✏️";font-size:92px;position:absolute;right:14px;bottom:2px;opacity:.22;transform:rotate(-18deg)}
 .kicker{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;opacity:.9}.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.08;margin:8px 0}.hero p{max-width:470px;margin:8px 0 0;color:#f8f5ff}
 .student{display:flex;gap:10px;align-items:center;margin-top:18px;max-width:430px}.student input{background:#ffffffed;border:0;border-radius:12px;padding:12px 13px;width:100%;font:inherit;color:var(--ink)}
+[hidden]{display:none!important}.hero{padding-top:62px}.admin-toggle{position:absolute;right:14px;top:14px;z-index:2;border:1px solid #ffffff90;background:#ffffff20;color:#fff;border-radius:11px;padding:8px 11px;font:700 12px system-ui;cursor:pointer}.admin-login{position:relative;z-index:3;margin-top:16px;background:#fff;color:var(--ink);border-radius:15px;padding:14px;max-width:380px;box-shadow:0 8px 24px #30245b30}.admin-login input{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}#adminPanel{border:2px solid #b8a8ed}.admin-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.admin-card h3{margin:0 0 7px;font-size:17px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-stat{font-size:27px;font-weight:900;color:var(--purple)}.admin-wrong{font-size:13px;color:var(--muted);margin:5px 0}body.admin-mode #progressBox,body.admin-mode #playerActions,body.admin-mode #task1,body.admin-mode #task2,body.admin-mode #task3,body.admin-mode #task4,body.admin-mode #task5,body.admin-mode #bonus,body.admin-mode #turnMessage,body.admin-mode .student,body.admin-mode .hero>p{display:none!important}body.admin-mode #adminPanel{display:block!important}#result{display:none!important}
 .player-tab{border:1px solid #ffffff80;background:#ffffff20;color:#fff;padding:9px 14px;border-radius:12px;font-weight:800;cursor:pointer}.player-tab.active{background:#fff;color:var(--purple)}.player-tab:disabled{opacity:.7;cursor:default}
 .progressbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:15px 0;box-shadow:0 4px 16px #39305b08}.progressline{height:9px;background:#eeeaf9;border-radius:99px;overflow:hidden;margin-top:9px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#6957dc,#ed8eb4);width:0;transition:width .25s}
 section.task{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:14px 0;box-shadow:0 5px 18px #3a315b08}
@@ -34,8 +35,11 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
  <h1>Vyjmenovaná slova<br>po B a po S</h1>
  <p>Ahoj, Nikol! Čeká tě 5 úkolů. Čti pozorně, vybírej odpovědi a ukaž, co už umíš.</p>
  <div class="student" style="max-width:100%;flex-wrap:wrap"><span style="font-weight:700">Hraje:</span><button type="button" class="player-tab active" id="playerNikol">🌸 Nikol</button><button type="button" class="player-tab" id="playerNastenka">🌷 Nastěnka</button></div><p class="small" style="color:#fff;margin:10px 0 0">Každá má své vlastní odpovědi. Výsledky se ukážou až po dokončení obou.</p>
+ <button type="button" id="adminToggle" class="admin-toggle">🔐 Administrátor</button>
+ <div id="adminLogin" class="admin-login" hidden><label for="adminPassword">Heslo administrátora</label><input id="adminPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Zadej heslo"><div class="actions"><button type="button" class="primary" id="adminLoginButton">Odemknout</button><button type="button" class="secondary" id="adminCancel">Zrušit</button></div><p id="adminLoginMessage" class="small" aria-live="polite"></p></div>
 </header>
-<div class="progressbox">
+<section class="task" id="adminPanel" hidden><div class="taskhead"><div class="num">🔐</div><div><h2>Panel administrátora</h2><p class="sub">Soukromé výsledky obou hráček a správa testů.</p></div><span class="chip">RODIČ</span></div><div id="adminSummary"></div><div id="adminComparison"></div><div id="adminReports"></div><div class="actions"><button type="button" class="primary" id="adminExport">Stáhnout společný protokol</button><button type="button" class="secondary" id="adminPrint">Vytisknout přehled</button><button type="button" class="secondary" id="adminResetNikol">Reset Nikol</button><button type="button" class="secondary" id="adminResetNastenka">Reset Nastěnky</button><button type="button" class="secondary" id="adminResetAll">Reset obou testů</button><button type="button" class="secondary" id="adminLogout">Zamknout administrátora</button></div></section>
+<div class="progressbox" id="progressBox">
  <div style="display:flex;justify-content:space-between;gap:10px"><strong>Tvůj postup</strong><span id="progressText" class="small">0 z 4 odpovědí</span></div>
  <div class="progressline"><span id="progress"></span></div>
  <div class="small" style="margin-top:7px">Vybraná odpověď už nejde změnit. Po dokončení uvidíš, co se povedlo.</div>
@@ -126,7 +130,7 @@ const sessions={
 let activeStudent="Nikol";
 let answers=sessions[activeStudent].answers;
 let bonusAnswers=sessions[activeStudent].bonusAnswers;
-let finished=false,written=false;
+let finished=false,written=false;\nlet adminMode=false;\nlet adminAttempts=0;\nconst ADMIN_PASSWORD="605487406";
 const bonusQs=[
  {q:"Veverka si schovala oříšky, aby b_la připravená na zimu.",opts:["byla","bila"],a:"byla",why:"Slovo byla souvisí se slovesem být."},
  {q:"Ježek našel v trávě voňavou b_linu.",opts:["bilinu","bylinu"],a:"bylinu",why:"Bylina patří mezi vyjmenovaná slova po B."},
@@ -178,49 +182,69 @@ function scoreData(){
  return {total,good,wrong};
 }
 function finish(){
- if(finished)return;finished=true;
+ if(finished||adminMode)return;finished=true;
  const sc=scoreData(),pct=Math.round(sc.good/sc.total*100),bonusGood=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;
  sessions[activeStudent].finished=true;sessions[activeStudent].written=document.getElementById("written").checked;
  sessions[activeStudent].report={name:activeStudent,...sc,written:sessions[activeStudent].written,percent:pct,bonusGood,bonusWrong:bonusQs.map((q,i)=>({question:q.q,given:bonusAnswers[i]??"Nezodpovězeno",correct:q.a})).filter(q=>q.given!==q.correct)};
  document.getElementById("finish").disabled=true;document.getElementById("finish").textContent="Hotovo – čekáme na druhou";
  updateTurnMessage();
- if(sessions.Nikol.finished&&sessions.Nastěnka.finished)showComparison();
- else{document.getElementById("result").style.display="none";document.getElementById("turnMessage").textContent=activeStudent+" má hotovo! Přepni nahoře na "+(activeStudent==="Nikol"?"Nastěnku":"Nikol")+", aby mohla začít. Výsledky zatím nejsou vidět.";}
+ document.getElementById("turnMessage").textContent=sessions.Nikol.finished&&sessions.Nastěnka.finished?"Obě hráčky dokončily cvičení. Výsledky může zobrazit pouze Pan Administrátor.":activeStudent+" má hotovo! Přepni na druhou hráčku. Výsledky zůstávají skryté.";
 }
 function updateTurnMessage(){
- const n=sessions.Nikol.finished,t=sessions.Nastěnka.finished,el=document.getElementById("turnMessage");
- if(n&&t)el.textContent="Obě dokončily cvičení. Tady jsou společné výsledky!";
- else if(n)el.textContent="Nikol už má hotovo. Nastěnka může začít.";
- else if(t)el.textContent="Nastěnka už má hotovo. Nikol může začít.";
- else el.textContent=activeStudent+" právě procvičuje. Každá má své vlastní odpovědi.";
+ const n=sessions.Nikol.finished,t=sessions.Nastěnka.finished,el=document.getElementById("turnMessage");if(!el)return;
+ el.textContent=n&&t?"Obě hráčky dokončily cvičení. Výsledky jsou uzamčené pro administrátora.":n?"Nikol už má hotovo. Nastěnka může začít.":t?"Nastěnka už má hotovo. Nikol může začít.":activeStudent+" právě procvičuje. Každá má své vlastní odpovědi.";
 }
-function showComparison(){
- const a=sessions.Nikol.report,b=sessions.Nastěnka.report;
- const winner=a.good>b.good?"Nikol":b.good>a.good?"Nastěnka":"Remíza!";
- document.getElementById("comparison").innerHTML=
- '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0">'+
- '<div style="background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px"><strong>🌸 Nikol</strong><div class="score">'+a.percent+' %</div><div>'+a.good+' / '+a.total+' správně</div><div class="small">Bonus: '+a.bonusGood+'/6 ⭐</div></div>'+
- '<div style="background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px"><strong>🌷 Nastěnka</strong><div class="score">'+b.percent+' %</div><div>'+b.good+' / '+b.total+' správně</div><div class="small">Bonus: '+b.bonusGood+'/6 ⭐</div></div></div>'+
- '<h2>🏆 Porovnání</h2><p><strong>Celkové skóre:</strong> '+winner+'</p><p><strong>Bonusová hra:</strong> '+(a.bonusGood>b.bonusGood?"Nikol":b.bonusGood>a.bonusGood?"Nastěnka":"Remíza!")+'</p>'+
- '<p class="small">Písemný úkol – Nikol: '+(a.written?'hotový':'neoznačen')+' · Nastěnka: '+(b.written?'hotový':'neoznačen')+'</p>'+
- '<p class="small">Chybné nebo vynechané odpovědi: Nikol '+a.wrong.length+', Nastěnka '+b.wrong.length+'.</p>';
- document.getElementById("result").style.display="block";
- document.getElementById("score").textContent=a.percent+" % : "+b.percent+" %";
- document.getElementById("message").textContent=a.good===b.good?"Krásná remíza! 🎉":winner+" získává více bodů! 🌟";
- document.getElementById("details").textContent="Nikol: "+a.good+"/"+a.total+". Nastěnka: "+b.good+"/"+b.total+".";
+function reportCard(name){
+ const r=sessions[name].report;
+ const done=Object.values(sessions[name].answers).reduce((n,o)=>n+Object.keys(o).length,0);
+ if(!r)return '<div class="admin-card"><h3>'+(name==="Nikol"?"🌸 Nikol":"🌷 Nastěnka")+'</h3><div class="small">Zatím nedokončeno · vyplněno '+done+' odpovědí</div></div>';
+ const errors=r.wrong.map(x=>'<div class="admin-wrong">• '+x.group+' / otázka '+x.index+': '+x.question+' — odpověď: '+x.given+', správně: '+x.correct+'</div>').join("");
+ const bonusErrors=r.bonusWrong.map(x=>'<div class="admin-wrong">• '+x.question+' — odpověď: '+x.given+', správně: '+x.correct+'</div>').join("");
+ return '<div class="admin-card"><h3>'+(name==="Nikol"?"🌸 Nikol":"🌷 Nastěnka")+'</h3><div class="admin-stat">'+r.percent+' %</div><strong>'+r.good+' / '+r.total+' správně</strong><div class="small">Bonus: '+r.bonusGood+'/6 ⭐ · Písemný úkol: '+(r.written?"hotový":"neoznačen")+'</div><p class="small">Chyby: '+r.wrong.length+' · Bonusové chyby: '+r.bonusWrong.length+'</p><details><summary>Podrobné chyby a správné odpovědi</summary>'+(errors||'<p class="small">V základních úkolech bez chyb.</p>')+(bonusErrors||'<p class="small">V bonusu bez chyb.</p>')+'</details></div>';
+}
+function renderAdminDashboard(){
+ if(!adminMode)return;
+ const n=sessions.Nikol.report,t=sessions.Nastěnka.report;
+ document.getElementById("adminSummary").textContent=(n?"Nikol dokončila test.":"Nikol zatím nedokončila test.")+" "+(t?"Nastěnka dokončila test.":"Nastěnka zatím nedokončila test.");
+ const comparison=document.getElementById("adminComparison");
+ if(n&&t){
+  const winner=n.good>t.good?"Nikol":t.good>n.good?"Nastěnka":"Remíza";
+  comparison.innerHTML='<div class="admin-card"><h3>🏆 Porovnání výsledků</h3><div class="admin-grid"><div><strong>🌸 Nikol</strong><div class="admin-stat">'+n.percent+' %</div><span>'+n.good+'/'+n.total+' správně</span><p class="small">Bonus '+n.bonusGood+'/6 ⭐</p></div><div><strong>🌷 Nastěnka</strong><div class="admin-stat">'+t.percent+' %</div><span>'+t.good+'/'+t.total+' správně</span><p class="small">Bonus '+t.bonusGood+'/6 ⭐</p></div></div><p><strong>Výsledek:</strong> '+winner+'</p></div>';
+ }else comparison.innerHTML='<div class="admin-card small">Porovnání se odemkne, až obě dokončí všechny úkoly.</div>';
+ document.getElementById("adminReports").innerHTML=reportCard("Nikol")+reportCard("Nastěnka");
+}
+function openAdminLogin(){
+ if(adminMode){leaveAdmin();return;}
+ document.getElementById("adminLogin").hidden=false;document.getElementById("adminPassword").value="";document.getElementById("adminLoginMessage").textContent="Heslo je určeno pouze rodiči.";document.getElementById("adminPassword").focus();
+}
+function loginAdmin(){
+ if(document.getElementById("adminPassword").value!==ADMIN_PASSWORD){
+  adminAttempts++;document.getElementById("adminLoginMessage").textContent=adminAttempts>=5?"Nesprávné heslo. Obnov stránku a zkus to znovu.":"Nesprávné heslo. Zkus to znovu.";
+  if(adminAttempts>=5)document.getElementById("adminLoginButton").disabled=true;return;
+ }
+ adminMode=true;document.getElementById("adminLogin").hidden=true;document.getElementById("adminToggle").textContent="🔓 Administrátor";document.body.classList.add("admin-mode");document.getElementById("adminPanel").hidden=false;renderAdminDashboard();document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+}
+function leaveAdmin(){
+ adminMode=false;document.body.classList.remove("admin-mode");document.getElementById("adminPanel").hidden=true;document.getElementById("adminToggle").textContent="🔐 Administrátor";document.getElementById("adminLogin").hidden=true;
+}
+function emptySession(){return {answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},finished:false,written:false,report:null};}
+function resetPlayer(name){
+ if(!adminMode||!window.confirm("Opravdu chceš vymazat celý test hráčky "+name+"?"))return;
+ sessions[name]=emptySession();
+ if(activeStudent===name){answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=false;written=false;document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();}
+ renderAdminDashboard();
+}
+function resetAll(){
+ if(!adminMode||!window.confirm("Opravdu vymazat výsledky a odpovědi obou hráček? Tuto akci nelze vrátit."))return;
+ sessions.Nikol=emptySession();sessions.Nastěnka=emptySession();answers=sessions[activeStudent].answers;bonusAnswers=sessions[activeStudent].bonusAnswers;finished=false;written=false;document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();renderAdminDashboard();
 }
 function switchStudent(name){
- if(name===activeStudent)return;
- activeStudent=name;answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;
- finished=sessions[name].finished;written=sessions[name].written;
- document.getElementById("playerNikol").classList.toggle("active",name==="Nikol");
- document.getElementById("playerNastenka").classList.toggle("active",name==="Nastěnka");
- document.getElementById("finish").disabled=finished;
- document.getElementById("finish").textContent=finished?"Tvoje cvičení je hotové":"Dokončit a ukázat výsledek";
- document.getElementById("written").checked=written;
- renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();
- updateProgress();updateStars();updateTurnMessage();
- document.getElementById("result").style.display=(sessions.Nikol.finished&&sessions.Nastěnka.finished)?"block":"none";
+ if(adminMode||name===activeStudent)return;
+ activeStudent=name;answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=sessions[name].finished;written=sessions[name].written;
+ document.getElementById("playerNikol").classList.toggle("active",name==="Nikol");document.getElementById("playerNastenka").classList.toggle("active",name==="Nastěnka");
+ document.getElementById("finish").disabled=finished;document.getElementById("finish").textContent=finished?"Tvoje cvičení je hotové":"Dokončit a ukázat výsledek";document.getElementById("written").checked=written;
+ renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();
+ document.getElementById("result").style.display="none";
 }
 
 function renderBonus(){
@@ -245,6 +269,21 @@ renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderCh
 document.getElementById("written").addEventListener("change",e=>{written=e.target.checked;sessions[activeStudent].written=written;});
 document.getElementById("playerNikol").addEventListener("click",()=>switchStudent("Nikol"));
 document.getElementById("playerNastenka").addEventListener("click",()=>switchStudent("Nastěnka"));
+document.getElementById("adminToggle").addEventListener("click",openAdminLogin);
+document.getElementById("adminLoginButton").addEventListener("click",loginAdmin);
+document.getElementById("adminPassword").addEventListener("keydown",e=>{if(e.key==="Enter")loginAdmin();});
+document.getElementById("adminCancel").addEventListener("click",()=>document.getElementById("adminLogin").hidden=true);
+document.getElementById("adminLogout").addEventListener("click",leaveAdmin);
+document.getElementById("adminResetNikol").addEventListener("click",()=>resetPlayer("Nikol"));
+document.getElementById("adminResetNastenka").addEventListener("click",()=>resetPlayer("Nastěnka"));
+document.getElementById("adminResetAll").addEventListener("click",resetAll);
+document.getElementById("adminPrint").addEventListener("click",()=>window.print());
+document.getElementById("adminExport").addEventListener("click",()=>{
+ if(!adminMode)return;
+ const lines=["SPOLEČNÝ PROTOKOL – Nikol a Nastěnka",""];
+ for(const name of ["Nikol","Nastěnka"]){const r=sessions[name].report;lines.push("=== "+name+" ===");if(!r){lines.push("Test není dokončen.","");continue;}lines.push("Úspěšnost: "+r.good+"/"+r.total+" ("+r.percent+" %)","Bonus: "+r.bonusGood+"/6","Písemný úkol: "+(r.written?"hotový":"neoznačen"),"Chyby:");r.wrong.forEach(x=>lines.push(x.group+" – otázka "+x.index+": "+x.question+" | odpověď: "+x.given+" | správně: "+x.correct));r.bonusWrong.forEach(x=>lines.push("Bonus: "+x.question+" | odpověď: "+x.given+" | správně: "+x.correct));lines.push("");}
+ const blob=new Blob(["\\ufeff"+lines.join("\\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="protokol-Nikol-a-Nastenka.txt";a.click();URL.revokeObjectURL(url);
+});
 document.getElementById("finish").addEventListener("click",finish);
 document.getElementById("print").addEventListener("click",()=>window.print());
 document.getElementById("printResult").addEventListener("click",()=>window.print());
