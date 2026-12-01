@@ -223,6 +223,8 @@ function choose(group,i,v,row,opts){
  updateProgress();
 }
 function updateTimeBalance(){
+ const el=document.getElementById("timeBalance");
+ if(activeStudent!=="Nikol"){if(el)el.textContent="⏱️ Časový bonus je aktivní pouze pro Nikol.";return {earned:0,penalties:0,balance:0,perfect:0,errorCount:0};}
  const state=sessions[activeStudent]||emptySession();
  const checks=Object.keys(groups).map(group=>({label:group,items:groups[group],answers:state.answers?.[group]||{},expected:(i)=>correct(group,i)}));
  checks.push({label:"bonus",items:bonusQs,answers:state.bonusAnswers||{},expected:(i)=>bonusQs[i].a});
@@ -238,7 +240,6 @@ function updateTimeBalance(){
   penalties+=Math.floor(errors/3)*10;
  });
  const balance=earned-penalties;
- const el=document.getElementById("timeBalance");
  if(el){
   const sign=balance>0?"+":balance<0?"−":"";
   el.innerHTML="⏱️ Časový bonus: "+sign+Math.abs(balance)+" minut<small>"+perfect+" bezchybných cvičení · "+errorCount+" chyb celkem · srážky po 3 chybách v jednom cvičení</small>";
