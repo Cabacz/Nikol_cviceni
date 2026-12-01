@@ -119,8 +119,14 @@ const groups = {
  ["být","B"],["sytý","S"],["bydlit","B"],["sýr","S"],["obyvatel","B"],["sypat","S"],["býk","B"],["syčet","S"]
  ]
 };
-const answers={q1:{},q2:{},q4:{},q5:{}};
-let finished=false, written=false;
+const sessions={
+ Nikol:{answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},finished:false,written:false,report:null},
+ Nastěnka:{answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},finished:false,written:false,report:null}
+};
+let activeStudent="Nikol";
+let answers=sessions[activeStudent].answers;
+let bonusAnswers=sessions[activeStudent].bonusAnswers;
+let finished=false,written=false;
 const bonusQs=[
  {q:"Veverka si schovala oříšky, aby b_la připravená na zimu.",opts:["byla","bila"],a:"byla",why:"Slovo byla souvisí se slovesem být."},
  {q:"Ježek našel v trávě voňavou b_linu.",opts:["bilinu","bylinu"],a:"bylinu",why:"Bylina patří mezi vyjmenovaná slova po B."},
