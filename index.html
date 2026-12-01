@@ -234,12 +234,15 @@ function emptySession(){return {answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{
 function resetPlayer(name){
  if(!adminMode||!window.confirm("Opravdu chceš vymazat celý test hráčky "+name+"?"))return;
  sessions[name]=emptySession();
- if(activeStudent===name){answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=false;written=false;document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();}
+ activeStudent=name;answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=false;written=false;
+ document.getElementById("playerNikol").classList.toggle("active",name==="Nikol");document.getElementById("playerNastenka").classList.toggle("active",name==="Nastěnka");
+ document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";
+ renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();
  updatePlayerLocks();renderAdminDashboard();
 }
 function resetAll(){
  if(!adminMode||!window.confirm("Opravdu vymazat výsledky a odpovědi obou hráček? Tuto akci nelze vrátit."))return;
- sessions.Nikol=emptySession();sessions.Nastěnka=emptySession();answers=sessions[activeStudent].answers;bonusAnswers=sessions[activeStudent].bonusAnswers;finished=false;written=false;document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();updatePlayerLocks();renderAdminDashboard();
+ sessions.Nikol=emptySession();sessions.Nastěnka=emptySession();activeStudent="Nikol";document.getElementById("playerNikol").classList.add("active");document.getElementById("playerNastenka").classList.remove("active");answers=sessions[activeStudent].answers;bonusAnswers=sessions[activeStudent].bonusAnswers;finished=false;written=false;document.getElementById("written").checked=false;document.getElementById("finish").disabled=false;document.getElementById("finish").textContent="Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();updateTurnMessage();updatePlayerLocks();renderAdminDashboard();
 }
 function updatePlayerLocks(){
  document.getElementById("playerNikol").disabled=sessions.Nikol.finished;
