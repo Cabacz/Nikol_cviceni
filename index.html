@@ -222,7 +222,7 @@ function switchStudent(name){
 }
 
 function renderBonus(){
- const root=document.getElementById("bonusQuestions");
+ const root=document.getElementById("bonusQuestions");root.innerHTML="";
  bonusQs.forEach((q,i)=>{
   const row=document.createElement("div");row.className="item";
   const prompt=document.createElement("div");prompt.className="prompt";prompt.textContent=(i+1)+". "+q.q;row.append(prompt);
