@@ -148,6 +148,8 @@ function renderChoice(group, target){
    b.addEventListener("click",()=>choose(group,i,v,row,opts));opts.append(b);
   });
   const fb=document.createElement("div");fb.className="feedback";fb.id=group+"fb"+i;
+  const saved=answers[group][i];
+  if(saved!==undefined){[...opts.children].forEach(b=>{b.disabled=true;if(b.textContent===saved)b.classList.add(saved===correct(group,i)?"correct":"wrong")});fb.textContent=saved===correct(group,i)?"✓ Správně!":"✗ Tohle není správně.";fb.className="feedback "+(saved===correct(group,i)?"good":"bad");}
   row.append(opts,fb);root.append(row);
  });
 }
