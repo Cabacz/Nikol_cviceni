@@ -282,7 +282,7 @@ document.getElementById("adminExport").addEventListener("click",()=>{
  if(!adminMode)return;
  const lines=["SPOLEČNÝ PROTOKOL – Nikol a Nastěnka",""];
  for(const name of ["Nikol","Nastěnka"]){const r=sessions[name].report;lines.push("=== "+name+" ===");if(!r){lines.push("Test není dokončen.","");continue;}lines.push("Úspěšnost: "+r.good+"/"+r.total+" ("+r.percent+" %)","Bonus: "+r.bonusGood+"/6","Písemný úkol: "+(r.written?"hotový":"neoznačen"),"Chyby:");r.wrong.forEach(x=>lines.push(x.group+" – otázka "+x.index+": "+x.question+" | odpověď: "+x.given+" | správně: "+x.correct));r.bonusWrong.forEach(x=>lines.push("Bonus: "+x.question+" | odpověď: "+x.given+" | správně: "+x.correct));lines.push("");}
- const blob=new Blob(["\\ufeff"+lines.join("\\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="protokol-Nikol-a-Nastenka.txt";a.click();URL.revokeObjectURL(url);
+ const blob=new Blob([String.fromCharCode(65279)+lines.join(String.fromCharCode(10))],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="protokol-Nikol-a-Nastenka.txt";a.click();URL.revokeObjectURL(url);
 });
 document.getElementById("finish").addEventListener("click",finish);
 document.getElementById("print").addEventListener("click",()=>window.print());
