@@ -194,7 +194,7 @@ function showComparison(){
  '<div style="background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px"><strong>🌸 Nikol</strong><div class="score">'+a.percent+' %</div><div>'+a.good+' / '+a.total+' správně</div><div class="small">Bonus: '+a.bonusGood+'/6 ⭐</div></div>'+
  '<div style="background:#fff;border:1px solid var(--line);border-radius:15px;padding:13px"><strong>🌷 Nastěnka</strong><div class="score">'+b.percent+' %</div><div>'+b.good+' / '+b.total+' správně</div><div class="small">Bonus: '+b.bonusGood+'/6 ⭐</div></div></div>'+
  '<h2>🏆 Porovnání</h2><p><strong>Celkové skóre:</strong> '+winner+'</p><p><strong>Bonusová hra:</strong> '+(a.bonusGood>b.bonusGood?"Nikol":b.bonusGood>a.bonusGood?"Nastěnka":"Remíza!")+'</p>'+
- '<p class="small">Písemný úkol – Nikol: '+(a.written?'hotový':'neoznačen');+' · Nastěnka: '+(b.written?'hotový':'neoznačen')+'</p>'+
+ '<p class="small">Písemný úkol – Nikol: '+(a.written?'hotový':'neoznačen')+' · Nastěnka: '+(b.written?'hotový':'neoznačen')+'</p>'+
  '<p class="small">Chybné nebo vynechané odpovědi: Nikol '+a.wrong.length+', Nastěnka '+b.wrong.length+'.</p>';
  document.getElementById("result").style.display="block";
  document.getElementById("score").textContent=a.percent+" % : "+b.percent+" %";
