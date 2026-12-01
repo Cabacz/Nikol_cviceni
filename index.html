@@ -227,7 +227,9 @@ function renderBonus(){
    [...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===v)x.classList.add(v===q.a?"correct":"wrong")});
    const fb=document.createElement("div");fb.className="feedback "+(v===q.a?"good":"bad");fb.textContent=(v===q.a?"✓ Hvězdička pro tebe! ":"✗ Správně je: "+q.a+". ")+q.why;row.append(fb);updateStars();
   });opts.append(b)});
-  row.append(opts);root.append(row);
+  row.append(opts);
+  if(bonusAnswers[i]!==undefined){const fb=document.createElement("div");fb.className="feedback "+(bonusAnswers[i]===q.a?"good":"bad");fb.textContent=(bonusAnswers[i]===q.a?"✓ Hvězdička pro tebe! ":"✗ Správně je: "+q.a+". ")+q.why;row.append(fb);}
+  root.append(row);
  });
 }
 function updateStars(){const n=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;document.getElementById("starCount").textContent="⭐ "+n+" z 6 hvězdiček";document.getElementById("starProgress").style.width=(n/6*100)+"%";document.getElementById("forestMessage").textContent=n===6?"Hurá! Lesní slavnost může začít! 🎉":n>=5?"Skvělé! Zvířátka už chystají slavnost! 🦉":n>=3?"Jde ti to! Lesní kamarádi mají radost. 🌳":"Pokračuj, lesní kamarádi ti fandí! 🐿️";}
@@ -241,7 +243,7 @@ document.getElementById("printResult").addEventListener("click",()=>window.print
 document.getElementById("download").addEventListener("click",()=>{
  const reports=[sessions.Nikol.report,sessions.Nastěnka.report];
  const lines=reports.flatMap(r=>[`Výsledek – ${r.name}`,`Úspěšnost: ${r.good}/${r.total} (${r.percent} %)`,`Písemný úkol: ${r.written?"označen jako hotový":"neoznačen"}`,`Bonusová hra: ${r.bonusGood}/6 hvězdiček`,"","Chybné nebo nezodpovězené odpovědi:",...r.wrong.map(x=>`${x.group} – otázka ${x.index}: ${x.question} | odpověď: ${x.given} | správně: ${x.correct}`),"","Bonus – chybné nebo nezodpovězené odpovědi:",...r.bonusWrong.map(x=>`${x.question} | odpověď: ${x.given} | správně: ${x.correct}`),"",""]);
- const blob=new Blob(["\\ufeff"+lines.join("\\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+ const blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="vysledky-Nikol-a-Nastenka.txt";a.click();URL.revokeObjectURL(url);
 });
 </script>
