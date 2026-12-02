@@ -41,7 +41,8 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
  <button type="button" id="adminToggle" class="admin-toggle">🔐 Administrátor</button>
  <div id="adminLogin" class="admin-login" hidden><label for="adminPassword">Heslo administrátora</label><input id="adminPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Zadej heslo"><div class="actions"><button type="button" class="primary" id="adminLoginButton">Odemknout</button><button type="button" class="secondary" id="adminCancel">Zrušit</button></div><p id="adminLoginMessage" class="small" aria-live="polite"></p></div>
 </header>
-<section class="task" id="adminPanel" hidden><div class="taskhead"><div class="num">🔐</div><div><h2>Panel administrátora</h2><p class="sub">Soukromé výsledky obou hráček a správa testů.</p></div><span class="chip">RODIČ</span></div><div id="adminSummary"></div><div id="adminComparison"></div><div id="adminReports"></div><div class="actions"><button type="button" class="primary" id="adminExport">Stáhnout společný protokol</button><button type="button" class="secondary" id="adminPrint">Vytisknout přehled</button><button type="button" class="secondary" id="adminResetNikol">Reset Nikol</button><button type="button" class="secondary" id="adminResetNastenka">Reset Nastěnky</button><button type="button" class="secondary" id="adminResetAll">Reset obou testů</button><button type="button" class="secondary" id="adminLogout">Zamknout administrátora</button></div></section>
+<section class="task" id="adminPanel" hidden><div class="taskhead"><div class="num">🔐</div><div><h2>Panel administrátora</h2><p class="sub">Soukromé výsledky obou hráček a správa testů.</p></div><span class="chip">RODIČ</span></div><div id="adminSummary"></div><div id="adminComparison"></div><div id="adminReports"></div>
+<div id="adminAnswerKey"></div><div class="actions"><button type="button" class="primary" id="adminExport">Stáhnout společný protokol</button><button type="button" class="secondary" id="adminPrint">Vytisknout přehled</button><button type="button" class="secondary" id="adminResetNikol">Reset Nikol</button><button type="button" class="secondary" id="adminResetNastenka">Reset Nastěnky</button><button type="button" class="secondary" id="adminResetAll">Reset obou testů</button><button type="button" class="secondary" id="adminLogout">Zamknout administrátora</button></div></section>
 <div id="lesson1">
 <div class="progressbox" id="progressBox">
  <div style="display:flex;justify-content:space-between;gap:10px"><strong>Tvůj postup</strong><span id="progressText" class="small">0 z 31 odpovědí</span></div>
@@ -318,7 +319,28 @@ function renderAdminDashboard(){
  const cards=ns.map((n,i)=>{const m=ms[i],s=sessions[n],status=s.finished?"Dokončeno":s.startedAt?"Rozpracováno":"Nezahájeno",rows=m.rows.map(x=>'<tr><td>'+x.name+'</td><td>'+x.done+'/'+x.total+'</td><td>'+x.errors+'</td><td>'+(x.perfect?"Bez chyby · +10 min":x.done===x.total?"Hotovo":"Probíhá")+'</td></tr>').join("");return '<div class="admin-card"><h3>'+(n==="Nikol"?"🌸 ":"🌷 ")+n+' <span class="dash-pill">'+status+'</span></h3><div class="admin-stat">'+m.percent+' %</div><div class="dash-bar"><span style="width:'+m.percent+'%"></span></div><div class="admin-grid"><div><strong>'+m.good+'</strong><div class="small">Správně</div></div><div><strong>'+m.errors+'</strong><div class="small">Chyby</div></div><div><strong>'+m.answered+'/'+m.total+'</strong><div class="small">Odpovězeno</div></div><div><strong>'+formatDuration(m.duration)+'</strong><div class="small">Doba práce</div></div></div><p class="small">Začátek: '+(s.startedAt?new Date(s.startedAt).toLocaleString("cs-CZ"):"—")+'<br>Poslední aktivita: '+(s.lastActivityAt?new Date(s.lastActivityAt).toLocaleString("cs-CZ"):"—")+'<br>Dokončení: '+(s.completedAt?new Date(s.completedAt).toLocaleString("cs-CZ"):"—")+'</p><details><summary>Výsledky jednotlivých cvičení</summary><table class="dash-table"><thead><tr><th>Cvičení</th><th>Odp.</th><th>Chyby</th><th>Stav</th></tr></thead><tbody>'+rows+'</tbody></table></details></div>';}).join("");
  document.getElementById("adminComparison").innerHTML='<div class="dash-student">'+cards+'</div>';
  document.getElementById("adminReports").innerHTML='<div class="admin-card"><h3>🧾 Podrobné učitelské protokoly</h3>'+reportCard("Nikol")+reportCard("Nastěnka")+'</div>';
+ renderAdminAnswerKey();
 }
+
+function answerKeyRow(question,answer,explanation=""){
+ return '<tr><td>'+question+'</td><td><strong>'+answer+'</strong></td><td class="small">'+explanation+'</td></tr>';
+}
+function renderAdminAnswerKey(){
+ if(!adminMode)return;
+ const blocks=[];
+ const table=(title,rows)=>'<details class="admin-card"><summary><strong>'+title+'</strong></summary><div style="overflow-x:auto"><table class="dash-table"><thead><tr><th>Otázka / zadání</th><th>Správná odpověď</th><th>Vysvětlení</th></tr></thead><tbody>'+rows.join("")+'</tbody></table></div></details>';
+ blocks.push(table("1. Doplň i / y ve slovních spojeních",groups.q1.map(q=>answerKeyRow(q[0],q[1],q[2]))));
+ blocks.push(table("2. Vyber správné slovo",groups.q2.map(q=>answerKeyRow(q[0],q[1][q[2]]))));
+ blocks.push(table("3. Najdi chyby a přepiš celý text",[answerKeyRow("Opravená slova v textu","bylina · bystrý · býček · být · nasypali · slyšeli · sýrem · syrové","V textu jsou tato slova napsaná správně; ostatní slova není třeba měnit.")]));
+ blocks.push(table("4. Rozhodni, které písmeno patří do slova",groups.q4.map(q=>answerKeyRow(q[0],q[1],q[2]))));
+ blocks.push(table("5. Slovní detektiv",groups.q5.map(q=>answerKeyRow(q[0],q[1],"Vyjmenované slovo / příbuzné slovo."))));
+ blocks.push(table("Bonus: Zachraň lesní slavnost",bonusQs.map(q=>answerKeyRow(q.q,q.a,q.why))));
+ const labels={spelling:"I, Í, Y nebo Ý?",capitals:"Velká a malá písmena",parts:"Určování slovních druhů",joke:"Tajný trezor vtipů"};
+ Object.keys(practiceSets).forEach(key=>blocks.push(table("Nová cvičení – "+labels[key],practiceSets[key].map(q=>answerKeyRow(q[0],q[2],q[3])))));
+ blocks.push('<div class="admin-card"><h3>📝 Vzor správně opraveného textu</h3><p>V sobotu jsme šli s tatínkem do lesa. U cesty rostla voňavá <strong>bylina</strong>. Na větvi seděl <strong>bystrý</strong> ptáček a pod stromem se pásl malý <strong>býček</strong>. Tatínek mi připomněl, že mám <strong>být</strong> potichu, abych zvířata nevyplašil. Do krmítka jsme <strong>nasypali</strong> zrní a chvíli jsme <strong>slyšeli</strong> zpěv sýkorek. Když jsme se vraceli, maminka doma připravila chleba s čerstvým <strong>sýrem</strong>. Večer jsme si povídali o tom, proč se <strong>syrové</strong> maso musí dobře tepelně upravit.</p></div>');
+ document.getElementById("adminAnswerKey").innerHTML='<div class="admin-card"><h3>🔑 Klíč správných odpovědí</h3><p class="small">Rozbal jednotlivá cvičení. Klíč vidíš pouze po přihlášení do administrátorského profilu.</p></div>'+blocks.join("");
+}
+
 function openAdminLogin(){
  if(adminMode){leaveAdmin();return;}
  document.getElementById("adminLogin").hidden=false;document.getElementById("adminPassword").value="";document.getElementById("adminLoginMessage").textContent="Heslo je určeno pouze rodiči.";document.getElementById("adminPassword").focus();
