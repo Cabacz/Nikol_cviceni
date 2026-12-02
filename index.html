@@ -4,7 +4,59 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6757d9">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+const practiceSets={
+ spelling:[
+ ["V lese jsme zahlédli s_čka.",["sýčka","síčka"],"sýčka","Sýček je malá sova; píšeme tvrdé ý."],
+ ["Děti si hrály na hř_šti.",["hřišti","hřýšti"],"hřišti","Ve slově hřiště píšeme měkké i."],
+ ["Maminka koupila čerstvý s_r.",["sír","sýr"],"sýr","Sýr je vyjmenované slovo po S."],
+ ["Na nebi sv_tily hvězdy.",["svítily","svýtily"],"svítily","Sloveso svítit píšeme s měkkým í."],
+ ["Včely sb_raly nektar.",["sbýraly","sbíraly"],"sbíraly","Sloveso sbírat píšeme s měkkým í."],
+ ["Na stole ležel b_lý papír.",["bílý","býlý"],"bílý","Barva bílý se píše s měkkým í."],
+ ["V zimě napadl sn_h.",["snih","sníh"],"sníh","Správně píšeme sníh s dlouhým í."],
+ ["Na výlet jsme vyrazili br_zy.",["brízy","brzy"],"brzy","Brzy patří mezi vyjmenovaná slova po Z."]
+ ],
+ capitals:[
+ ["Pojedeme do ___ .",["brna","Brna"],"Brna","Názvy měst píšeme s velkým písmenem."],
+ ["Kamarádka se jmenuje ___ .",["nikola","Nikola"],"Nikola","Jména osob píšeme s velkým písmenem."],
+ ["Bydlíme v ___ republice.",["české","České"],"České","V názvu Česká republika píšeme České s velkým písmenem."],
+ ["Na jaře kvetou ___ .",["tulipány","Tulipány"],"tulipány","Obecné názvy květin uprostřed věty píšeme s malým písmenem."],
+ ["Můj pejsek se jmenuje ___ .",["alík","Alík"],"Alík","Jména zvířat píšeme s velkým písmenem."],
+ ["V ___ jsme byli na výletě.",["pondělí","Pondělí"],"pondělí","Názvy dnů v týdnu píšeme s malým písmenem."]
+ ],
+ parts:[
+ ["Kočka spí. Urči slovní druh slova „kočka“.",["podstatné jméno","sloveso","přídavné jméno"],"podstatné jméno","Kočka je název zvířete."],
+ ["Malý pes štěká. Urči „malý“.",["příslovce","přídavné jméno","zájmeno"],"přídavné jméno","Malý vyjadřuje vlastnost."],
+ ["Děti běží. Urči „běží“.",["sloveso","podstatné jméno","číslovka"],"sloveso","Běží vyjadřuje děj."],
+ ["Polož knihu sem. Urči „sem“.",["předložka","příslovce","spojka"],"příslovce","Sem určuje místo."],
+ ["Petr a Jana si hrají. Urči „a“.",["spojka","částice","citoslovce"],"spojka","Spojka a spojuje slova."],
+ ["Tři motýli letí. Urči „tři“.",["číslovka","zájmeno","přídavné jméno"],"číslovka","Tři vyjadřuje počet."],
+ ["Ona zpívá. Urči „ona“.",["zájmeno","podstatné jméno","sloveso"],"zájmeno","Ona zastupuje jméno osoby."],
+ ["Jé, to je hezké! Urči „Jé“.",["citoslovce","částice","spojka"],"citoslovce","Jé vyjadřuje cit."],
+ ["Ať už neprší! Urči „Ať“.",["částice","předložka","číslovka"],"částice","Ať vyjadřuje přání."],
+ ["Kniha leží pod stolem. Urči „pod“.",["předložka","příslovce","spojka"],"předložka","Pod vyjadřuje vztah mezi slovy."]
+ ],
+ joke:[
+ ["Co řekne ryba, když narazí do zdi?",["Au!","Dobrý den!","Mňau!"],"Au!","Ryba se praštila!"],
+ ["Co dělá počítač, když je unavený?",["Jde si zdřímnout","Štěká","Plave"],"Jde si zdřímnout","I počítač potřebuje pauzu."],
+ ["Jak se jmenuje medvěd, který rád počítá?",["Brumík kalkulačka","Pan Řidič","Mlsoun"],"Brumík kalkulačka","To je chytrý bručoun!"],
+ ["Co řekne tužka gumě?",["Smaž to, prosím!","Uvař večeři!","Zazpívej!"],"Smaž to, prosím!","A teď se odemkne vtip."]
+ ]
+};
+function practiceAnswers(){const s=sessions[activeStudent];if(!s.practice)s.practice={spelling:{},capitals:{},parts:{},joke:{}};return s.practice;}
+function renderPracticeSet(key,target){
+ const root=document.getElementById(target);root.innerHTML="";const saved=practiceAnswers()[key]||{};
+ practiceSets[key].forEach((q,i)=>{const row=document.createElement("div");row.className="item";const p=document.createElement("div");p.className="prompt";p.textContent=(i+1)+". "+q[0];row.append(p);const opts=document.createElement("div");opts.className="options";
+ q[1].forEach(v=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=v;b.disabled=finished||saved[i]!==undefined;if(saved[i]===v)b.classList.add(v===q[2]?"correct":"wrong");if(!finished&&saved[i]===undefined)b.addEventListener("click",()=>{practiceAnswers()[key][i]=v;trackActivity();[...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===v)x.classList.add(v===q[2]?"correct":"wrong")});const fb=document.createElement("div");fb.className="feedback "+(v===q[2]?"good":"bad");fb.textContent=(v===q[2]?"✓ Správně! ":"✗ Správně je "+q[2]+". ")+q[3];row.append(fb);playGameSound(v===q[2]?"correct":"wrong");if(key==="joke")updateJokeResult();saveActive();});opts.append(b);});row.append(opts);
+ if(saved[i]!==undefined){const fb=document.createElement("div");fb.className="feedback "+(saved[i]===q[2]?"good":"bad");fb.textContent=(saved[i]===q[2]?"✓ Správně! ":"✗ Správně je "+q[2]+". ")+q[3];row.append(fb);}root.append(row);});
+}
+function updateJokeResult(){const saved=practiceAnswers().joke||{},n=practiceSets.joke.filter((q,i)=>saved[i]===q[2]).length;document.getElementById("jokeResult").innerHTML=n===4?"🎉 <strong>Vtip odhalen!</strong><p>Proč ryba nikdy nepoužívá počítač?</p><p><strong>Protože se bojí, že chytí virusa… a dostane rýmičku ve vodě! 🐟</strong></p>":"🔒 Vtip se odemkne po 4 správných odpovědích. Zatím máš "+n+" ze 4.";
+}
+function renderPractice(){renderPracticeSet("spelling","practiceSpelling");renderPracticeSet("capitals","practiceCapitals");renderPracticeSet("parts","practiceParts");renderPracticeSet("joke","practiceJoke");updateJokeResult();}
+let currentPage=1;
+function switchPage(d){currentPage=Math.max(1,Math.min(2,currentPage+d));document.getElementById("lesson1").hidden=currentPage!==1;document.getElementById("lesson2").hidden=currentPage!==2;document.getElementById("pageLabel").textContent="Cvičení "+currentPage+" ze 2";document.getElementById("pagePrev").disabled=currentPage===1;document.getElementById("pageNext").disabled=currentPage===2;window.scrollTo({top:0,behavior:"smooth"});}
+
+</script>
 <title>Nikol – Hravé učení</title>
 <style>
 :root{--ink:#252342;--muted:#6e6b86;--purple:#6757d9;--lav:#f0edff;--pink:#fff0f5;--mint:#eaf9f1;--red:#b42335;--redbg:#fff0f0;--green:#16794a;--line:#e7e4f2}
@@ -13,7 +65,7 @@
 .hero:after{content:"✏️";font-size:92px;position:absolute;right:14px;bottom:2px;opacity:.22;transform:rotate(-18deg)}
 .kicker{font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase;opacity:.9}.hero h1{font-size:clamp(28px,7vw,42px);line-height:1.08;margin:8px 0}.hero p{max-width:470px;margin:8px 0 0;color:#f8f5ff}
 .student{display:flex;gap:10px;align-items:center;margin-top:18px;max-width:430px}.student input{background:#ffffffed;border:0;border-radius:12px;padding:12px 13px;width:100%;font:inherit;color:var(--ink)}
-[hidden]{display:none!important}.hero{padding-top:62px}.admin-toggle{position:absolute;right:14px;top:14px;z-index:2;border:1px solid #ffffff90;background:#ffffff20;color:#fff;border-radius:11px;padding:8px 11px;font:700 12px system-ui;cursor:pointer}.admin-login{position:relative;z-index:3;margin-top:16px;background:#fff;color:var(--ink);border-radius:15px;padding:14px;max-width:380px;box-shadow:0 8px 24px #30245b30}.admin-login input{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}#adminPanel{border:2px solid #b8a8ed}.admin-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.admin-card h3{margin:0 0 7px;font-size:17px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-stat{font-size:27px;font-weight:900;color:var(--purple)}.admin-wrong{font-size:13px;color:var(--muted);margin:5px 0}.dash-hero{background:linear-gradient(120deg,#30245b,#6757d9 65%,#a879d8);color:white;border-radius:18px;padding:20px;margin:14px 0}.dash-hero h2{margin:0 0 5px}.dash-hero p{margin:0;color:#eee9ff}.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.dash-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}.dash-kpi strong{display:block;font-size:25px;color:var(--purple)}.dash-kpi span{font-size:12px;color:var(--muted)}.dash-student{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dash-bar{height:9px;background:#eeeaf9;border-radius:99px;overflow:hidden;margin:8px 0}.dash-bar span{display:block;height:100%;background:linear-gradient(90deg,#6957dc,#ed8eb4)}.dash-table{width:100%;border-collapse:collapse;font-size:13px}.dash-table th,.dash-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.dash-pill{display:inline-block;padding:4px 8px;border-radius:99px;background:var(--lav);color:var(--purple);font-size:12px;font-weight:800}@media(max-width:560px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-student{grid-template-columns:1fr}}body.admin-mode #progressBox,body.admin-mode #playerActions,body.admin-mode #task1,body.admin-mode #task2,body.admin-mode #task3,body.admin-mode #task4,body.admin-mode #task5,body.admin-mode #bonus,body.admin-mode #turnMessage,body.admin-mode .student,body.admin-mode .hero>p{display:none!important}body.admin-mode #adminPanel{display:block!important}#result{display:none!important}
+[hidden]{display:none!important}.hero{padding-top:62px}.admin-toggle{position:absolute;right:14px;top:14px;z-index:2;border:1px solid #ffffff90;background:#ffffff20;color:#fff;border-radius:11px;padding:8px 11px;font:700 12px system-ui;cursor:pointer}.admin-login{position:relative;z-index:3;margin-top:16px;background:#fff;color:var(--ink);border-radius:15px;padding:14px;max-width:380px;box-shadow:0 8px 24px #30245b30}.admin-login input{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit}#adminPanel{border:2px solid #b8a8ed}.admin-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;margin:10px 0}.admin-card h3{margin:0 0 7px;font-size:17px}.admin-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.admin-stat{font-size:27px;font-weight:900;color:var(--purple)}.admin-wrong{font-size:13px;color:var(--muted);margin:5px 0}.dash-hero{background:linear-gradient(120deg,#30245b,#6757d9 65%,#a879d8);color:white;border-radius:18px;padding:20px;margin:14px 0}.dash-hero h2{margin:0 0 5px}.dash-hero p{margin:0;color:#eee9ff}.dash-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.dash-kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px}.dash-kpi strong{display:block;font-size:25px;color:var(--purple)}.dash-kpi span{font-size:12px;color:var(--muted)}.dash-student{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.dash-bar{height:9px;background:#eeeaf9;border-radius:99px;overflow:hidden;margin:8px 0}.dash-bar span{display:block;height:100%;background:linear-gradient(90deg,#6957dc,#ed8eb4)}.dash-table{width:100%;border-collapse:collapse;font-size:13px}.dash-table th,.dash-table td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}.dash-pill{display:inline-block;padding:4px 8px;border-radius:99px;background:var(--lav);color:var(--purple);font-size:12px;font-weight:800}@media(max-width:560px){.dash-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dash-student{grid-template-columns:1fr}}body.admin-mode #pagePrev,body.admin-mode #pageNext,body.admin-mode #pageLabel,body.admin-mode #lesson1,body.admin-mode #lesson2,body.admin-mode #progressBox,body.admin-mode #playerActions,body.admin-mode #task1,body.admin-mode #task2,body.admin-mode #task3,body.admin-mode #task4,body.admin-mode #task5,body.admin-mode #bonus,body.admin-mode #turnMessage,body.admin-mode .student,body.admin-mode .hero>p{display:none!important}body.admin-mode #adminPanel{display:block!important}#result{display:none!important}
 .player-tab{border:1px solid #ffffff80;background:#ffffff20;color:#fff;padding:9px 14px;border-radius:12px;font-weight:800;cursor:pointer}.player-tab.active{background:#fff;color:var(--purple)}.player-tab:disabled{opacity:.7;cursor:default}.time-balance{display:inline-block;margin-top:12px;padding:8px 12px;border-radius:12px;background:#ffffff26;border:1px solid #ffffff70;color:#fff;font-weight:850;font-size:15px}.time-balance small{display:block;font-weight:500;font-size:11px;opacity:.9}
 .progressbox{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:15px 0;box-shadow:0 4px 16px #39305b08}.progressline{height:9px;background:#eeeaf9;border-radius:99px;overflow:hidden;margin-top:9px}.progressline span{display:block;height:100%;background:linear-gradient(90deg,#6957dc,#ed8eb4);width:0;transition:width .25s}
 section.task{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 16px;margin:14px 0;box-shadow:0 5px 18px #3a315b08}
@@ -24,7 +76,7 @@ section.task{background:#fff;border:1px solid var(--line);border-radius:20px;pad
 .story{background:#fff8e9;border:1px dashed #e8c77d;border-radius:15px;padding:15px;font-size:16px;line-height:1.8;font-weight:400!important}.story strong,.story b{font-weight:400!important}.instruction{background:#f4f1ff;border-radius:13px;padding:12px 13px;font-size:14px;margin:12px 0}.writebox{margin-top:12px;border:1.5px dashed #c9c3df;border-radius:13px;padding:12px;color:var(--muted);font-size:13px}.writebox div{height:25px;border-bottom:1px solid #e8e4f1}
 textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12px;padding:12px;font:inherit;resize:vertical;color:var(--ink)}
 .primary,.secondary{border:0;border-radius:13px;padding:12px 16px;font:700 15px system-ui;cursor:pointer}.primary{background:var(--purple);color:#fff}.secondary{background:var(--lav);color:var(--purple)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
-.result{display:none;background:linear-gradient(135deg,#f0edff,#fff0f5);border:1px solid #ded7fa;border-radius:20px;padding:20px;margin-top:18px}.score{font-size:42px;font-weight:900;color:var(--purple);line-height:1.1}.small{font-size:13px;color:var(--muted)}.foot{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}
+.result{display:none;background:linear-gradient(135deg,#f0edff,#fff0f5);border:1px solid #ded7fa;border-radius:20px;padding:20px;margin-top:18px}.score{font-size:42px;font-weight:900;color:var(--purple);line-height:1.1}.small{font-size:13px;color:var(--muted)}.page-arrow{position:fixed;z-index:20;top:50%;transform:translateY(-50%);width:54px;height:72px;border:0;border-radius:17px;background:linear-gradient(145deg,#6757d9,#a879d8);color:white;font-size:30px;font-weight:900;box-shadow:0 8px 22px #30245b35;cursor:pointer}.page-arrow:disabled{opacity:.2}.page-arrow.left{left:10px}.page-arrow.right{right:10px}.page-label{position:fixed;z-index:19;bottom:12px;left:50%;transform:translateX(-50%);background:#30245be8;color:white;border-radius:22px;padding:7px 14px;font-size:12px;font-weight:800}@media(max-width:900px){.page-arrow{width:40px;height:56px;font-size:24px}.page-arrow.left{left:2px}.page-arrow.right{right:2px}}.foot{text-align:center;color:var(--muted);font-size:12px;padding:22px 10px}
 @media(min-width:600px){.wrap{padding-top:25px}.hero{padding:30px}.task{padding:22px!important}.opt:hover:not(:disabled){border-color:var(--purple)}}
 @media print{body{background:#fff}.hero{box-shadow:none}.actions,.progressbox{display:none}.task{break-inside:avoid;box-shadow:none}}
 </style>
@@ -40,6 +92,7 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
  <div id="adminLogin" class="admin-login" hidden><label for="adminPassword">Heslo administrátora</label><input id="adminPassword" type="password" inputmode="numeric" autocomplete="off" placeholder="Zadej heslo"><div class="actions"><button type="button" class="primary" id="adminLoginButton">Odemknout</button><button type="button" class="secondary" id="adminCancel">Zrušit</button></div><p id="adminLoginMessage" class="small" aria-live="polite"></p></div>
 </header>
 <section class="task" id="adminPanel" hidden><div class="taskhead"><div class="num">🔐</div><div><h2>Panel administrátora</h2><p class="sub">Soukromé výsledky obou hráček a správa testů.</p></div><span class="chip">RODIČ</span></div><div id="adminSummary"></div><div id="adminComparison"></div><div id="adminReports"></div><div class="actions"><button type="button" class="primary" id="adminExport">Stáhnout společný protokol</button><button type="button" class="secondary" id="adminPrint">Vytisknout přehled</button><button type="button" class="secondary" id="adminResetNikol">Reset Nikol</button><button type="button" class="secondary" id="adminResetNastenka">Reset Nastěnky</button><button type="button" class="secondary" id="adminResetAll">Reset obou testů</button><button type="button" class="secondary" id="adminLogout">Zamknout administrátora</button></div></section>
+<div id="lesson1">
 <div class="progressbox" id="progressBox">
  <div style="display:flex;justify-content:space-between;gap:10px"><strong>Tvůj postup</strong><span id="progressText" class="small">0 z 31 odpovědí</span></div>
  <div class="progressline"><span id="progress"></span></div>
@@ -57,7 +110,7 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
 <section class="task" id="task3">
  <div class="taskhead"><div class="num">3</div><div><h2>Najdi chyby a přepiš celý text</h2><p class="sub">Tento úkol vypracuj do sešitu nebo na papír.</p></div><span class="chip">DO SEŠITU ✍️</span></div>
  <div class="instruction">Tvůj úkol: Pozorně si přečti celý text. Najdi pravopisné chyby, zakroužkuj je a potom celý opravený text přepiš do sešitu nebo na papír. Neopisuj jen chybná slova – přepiš celý text.</div>
- <div class="story">V sobotu jsme šli s tatínkem do lesa. U cesty rostla voňavá bilina. Na větvi seděl bistrý ptáček a pod stromem se pásl malý bíček. Tatínek mi připomněl, že mám bít potichu, abych zvířata nevyplašil. Do krmítka jsme nasipali zrní a chvíli jsme slišeli zpěv sýkorek. Když jsme se vraceli, maminka doma připravila chleba s čerstvým sírem. Večer jsme si povídali o tom, proč se sirové maso musí dobře tepelně upravit.</div>
+ <div class="story">V sobotu jsme šli s tatínkem do lesa. U cesty rostla voňavá bilina. Na větvi seděl bystrý ptáček a pod stromem se pásl malý býček. Tatínek mi připomněl, že mám být potichu, abych zvířata nevyplašil. Do krmítka jsme nasypali zrní a chvíli jsme slyšeli zpěv sýkorek. Když jsme se vraceli, maminka doma připravila chleba s čerstvým sýrem. Večer jsme si povídali o tom, proč se syrové maso musí dobře tepelně upravit.</div>
  <div class="writebox">Až budeš hotová, zaškrtni:<br><label style="display:flex;gap:9px;align-items:center;margin-top:10px;color:var(--ink)"><input type="checkbox" id="written"> Celý opravený text jsem přepsala do sešitu nebo na papír.</label></div>
  <details class="small" style="margin-top:10px"><summary style="cursor:pointer">Řešení pro rodiče</summary><p>bylina, bystrý, býček, být, nasypali, slyšeli, sýrem, syrové.</p></details>
 </section>
@@ -75,6 +128,14 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
  <div id="bonusQuestions"></div>
  <div class="progressbox" style="margin-bottom:0"><strong id="starCount">⭐ 0 z 6 hvězdiček</strong><div class="progressline"><span id="starProgress"></span></div><p id="forestMessage" class="small" style="margin:8px 0 0">Zvířátka ti drží palce!</p></div>
 </section>
+
+</div>
+<div id="lesson2" hidden>
+<section class="task"><h2>🎯 I, Í, Y nebo Ý?</h2><p class="sub">Vyber správný zápis a přečti si vysvětlení.</p><div id="practiceSpelling"></div></section>
+<section class="task"><h2>🔠 Velká, nebo malá písmena?</h2><p class="sub">Rozhodni, jak správně napsat jména, města a běžná slova.</p><div id="practiceCapitals"></div></section>
+<section class="task"><h2>🕵️ Detektiv slovních druhů</h2><p class="sub">Urči slovní druh zvýrazněného slova.</p><div id="practiceParts"></div></section>
+<section class="task"><h2>😂 Tajný trezor vtipů</h2><p class="sub">Vyřeš čtyři otázky a odemkni závěrečný vtip.</p><div id="practiceJoke"></div><div class="instruction" id="jokeResult"></div></section>
+</div>
 <div class="actions" id="playerActions">
  <button class="primary" id="finish">Dokončit a ukázat výsledek</button>
  <button class="secondary" id="print">Vytisknout cvičení</button>
@@ -89,6 +150,7 @@ textarea{width:100%;min-height:105px;border:1.5px solid #ded9ee;border-radius:12
 </div>
 <div class="foot">Držíme ti palce, Nikol! 🌷 Každá chyba je příležitost naučit se něco nového.</div>
 </div>
+<button type="button" class="page-arrow left" id="pagePrev" aria-label="Předchozí stránka" disabled>❮</button><button type="button" class="page-arrow right" id="pageNext" aria-label="Další stránka">❯</button><div class="page-label" id="pageLabel">Cvičení 1 ze 2</div>
 <script>
 const groups = {
  q1:[
@@ -103,14 +165,14 @@ const groups = {
  ["žlutá s_korka na větvi","ý","sýkorka"],
  ["silná s_la větru","í","síla"],
  ["s_rové maso","y","syrové"],
- ["př_být na váze","y","přibýt"]
+ ["př_být na váze","i","přibýt"]
  ],
  q2:[
  ["Na zahradě roste voňavá ___.",["bylina","bilina"],0],
  ["Maminka koupila čerstvý ___.",["sír","sýr"],1],
  ["V zimě budeme ___ chodník pískem.",["sypat","sipat"],0],
  ["Můj bratr je velmi ___.",["bystrý","bistrý"],0],
- ["Ptáček na větvi byla malá ___.",["sýkorka","sikorka"],0]
+ ["Na větvi seděla malá ___.",["sýkorka","sikorka"],0]
  ],
  q4:[
  ["Na louce rostla léčivá b_lina.", "y","bylina"],
@@ -178,8 +240,8 @@ function playGameSound(kind){
  }catch(error){console.warn("Zvuk se nepodařilo přehrát:",error);}
 }
 function setSyncStatus(message,isError=false){const el=document.getElementById("syncStatus");if(el){el.textContent=message;el.style.color=isError?"#ffe1e5":"#fff";}}
-function emptySession(){return {answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},timeCredits:[],finished:false,written:false,report:null};}
-function normalizeSession(state){const s=state&&typeof state==="object"?state:{};return {answers:{q1:{...(s.answers?.q1||{})},q2:{...(s.answers?.q2||{})},q4:{...(s.answers?.q4||{})},q5:{...(s.answers?.q5||{})}},bonusAnswers:{...(s.bonusAnswers||{})},timeCredits:Array.isArray(s.timeCredits)?s.timeCredits.filter(x=>x&&typeof x.id==="string"&&Number.isFinite(Date.parse(x.earnedAt))):[],startedAt:s.startedAt||null,lastActivityAt:s.lastActivityAt||null,completedAt:s.completedAt||null,finished:!!s.finished,written:!!s.written,report:s.report||null};}
+function emptySession(){return {practice:{spelling:{},capitals:{},parts:{},joke:{}},answers:{q1:{},q2:{},q4:{},q5:{}},bonusAnswers:{},timeCredits:[],finished:false,written:false,report:null};}
+function normalizeSession(state){const s=state&&typeof state==="object"?state:{};return {practice:{spelling:{...(s.practice?.spelling||{})},capitals:{...(s.practice?.capitals||{})},parts:{...(s.practice?.parts||{})},joke:{...(s.practice?.joke||{})}},answers:{q1:{...(s.answers?.q1||{})},q2:{...(s.answers?.q2||{})},q4:{...(s.answers?.q4||{})},q5:{...(s.answers?.q5||{})}},bonusAnswers:{...(s.bonusAnswers||{})},timeCredits:Array.isArray(s.timeCredits)?s.timeCredits.filter(x=>x&&typeof x.id==="string"&&Number.isFinite(Date.parse(x.earnedAt))):[],startedAt:s.startedAt||null,lastActivityAt:s.lastActivityAt||null,completedAt:s.completedAt||null,finished:!!s.finished,written:!!s.written,report:s.report||null};}
 async function saveStudent(name){if(!supabaseClient){setSyncStatus("Online ukládání není dostupné – obnov stránku nebo zkontroluj připojení.",true);return;}setSyncStatus("Ukládám odpovědi…");const {error}=await supabaseClient.from("student_progress").upsert({student_id:name,state:normalizeSession(sessions[name])},{onConflict:"student_id"});if(error){setSyncStatus("Chyba ukládání – zkontroluj připojení.",true);throw error;}setSyncStatus("Uloženo online ✓");}
 function saveActive(){const name=activeStudent;saveQueue=saveQueue.then(()=>saveStudent(name)).catch(error=>{console.error(error);setSyncStatus("Nepodařilo se uložit. Zkus obnovit připojení.",true);});return saveQueue;}
 async function loadStudent(name){if(!supabaseClient){sessions[name]=sessions[name]||emptySession();if(activeStudent===name){answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=sessions[name].finished;written=sessions[name].written;renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();}setSyncStatus("Online ukládání není dostupné – cvičení můžeš používat lokálně.",true);return;}setSyncStatus("Načítám uložený postup…");const {data,error}=await supabaseClient.from("student_progress").select("state").eq("student_id",name).maybeSingle();if(error){setSyncStatus("Chyba načítání – zkontroluj připojení.",true);throw error;}sessions[name]=data?normalizeSession(data.state):emptySession();if(!data){const {error:insertError}=await supabaseClient.from("student_progress").upsert({student_id:name,state:sessions[name]},{onConflict:"student_id"});if(insertError)throw insertError;}if(activeStudent===name){answers=sessions[name].answers;bonusAnswers=sessions[name].bonusAnswers;finished=sessions[name].finished;written=sessions[name].written;document.getElementById("written").checked=written;document.getElementById("finish").disabled=finished;document.getElementById("finish").textContent=finished?"Tvoje cvičení je hotové":"Dokončit a ukázat výsledek";renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updateProgress();updateStars();}setSyncStatus("Postup načten ✓");}
@@ -256,12 +318,8 @@ function updateTimeBalance(){
  const available=activeCredits.filter(x=>x.remaining>0);
  const balance=available.reduce((sum,x)=>sum+x.remaining,0);
  const dateFmt=new Intl.DateTimeFormat("cs-CZ",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit"});
- const expiryText=available.length?available.map(x=>dateFmt.format(new Date(x.expiresAt))+" ("+x.remaining+" min)").join(" · "):"Žádné platné minuty";
- const nextExpiry=available.length?Math.min(...available.map(x=>x.expiresAt)):null;
- if(el){
-  const sign=balance>0?"+":"";
-  el.innerHTML="⏱️ Zbývá: "+sign+balance+" minut<small>Platnost jednotlivých odměn: "+expiryText+"</small><small>"+(nextExpiry?"Nejbližší konec platnosti: "+dateFmt.format(new Date(nextExpiry)):"Po získání odměny se zde zobrazí datum její expirace.")+"</small>";
- }
+ const byDate={};available.forEach(x=>{const day=new Intl.DateTimeFormat("cs-CZ",{day:"2-digit",month:"2-digit"}).format(new Date(x.expiresAt));byDate[day]=(byDate[day]||0)+x.remaining;});
+ if(el){const sign=balance>0?"+":"";const expiry=Object.entries(byDate).map(([day,mins])=>sign+mins+" minut do "+day).join(" · ");el.textContent=balance>0?"Nikolko, máš: "+sign+balance+" minut ("+expiry+")":"Nikolko, zatím nemáš žádné platné bonusové minuty."; }
  return {balance,penalties,errorCount,credits:available};
 }
 function trackActivity(){const s=sessions[activeStudent],now=new Date().toISOString();if(!s.startedAt)s.startedAt=now;s.lastActivityAt=now;}
@@ -365,8 +423,10 @@ function renderBonus(){
  });
 }
 function updateStars(){updateTimeBalance();const n=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;document.getElementById("starCount").textContent="⭐ "+n+" z 6 hvězdiček";document.getElementById("starProgress").style.width=(n/6*100)+"%";document.getElementById("forestMessage").textContent=n===6?"Hurá! Lesní slavnost může začít! 🎉":n>=5?"Skvělé! Zvířátka už chystají slavnost! 🦉":n>=3?"Jde ti to! Lesní kamarádi mají radost. 🌳":"Pokračuj, lesní kamarádi ti fandí! 🐿️";}
-renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();updatePlayerLocks();loadStudent("Nikol").catch(e=>{console.error(e);setSyncStatus("Nepodařilo se připojit k úložišti.",true);});
+renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();renderPractice();updatePlayerLocks();loadStudent("Nikol").catch(e=>{console.error(e);setSyncStatus("Nepodařilo se připojit k úložišti.",true);});
 document.getElementById("written").addEventListener("change",e=>{written=e.target.checked;sessions[activeStudent].written=written;saveActive();});
+document.getElementById("pagePrev").addEventListener("click",()=>switchPage(-1));
+document.getElementById("pageNext").addEventListener("click",()=>switchPage(1));
 document.getElementById("playerNikol").addEventListener("click",()=>switchStudent("Nikol"));
 document.getElementById("playerNastenka").addEventListener("click",()=>switchStudent("Nastěnka"));
 document.getElementById("adminToggle").addEventListener("click",openAdminLogin);
