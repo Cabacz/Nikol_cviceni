@@ -5,56 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#6757d9">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-const practiceSets={
- spelling:[
- ["V lese jsme zahlédli s_čka.",["sýčka","síčka"],"sýčka","Sýček je malá sova; píšeme tvrdé ý."],
- ["Děti si hrály na hř_šti.",["hřišti","hřýšti"],"hřišti","Ve slově hřiště píšeme měkké i."],
- ["Maminka koupila čerstvý s_r.",["sír","sýr"],"sýr","Sýr je vyjmenované slovo po S."],
- ["Na nebi sv_tily hvězdy.",["svítily","svýtily"],"svítily","Sloveso svítit píšeme s měkkým í."],
- ["Včely sb_raly nektar.",["sbýraly","sbíraly"],"sbíraly","Sloveso sbírat píšeme s měkkým í."],
- ["Na stole ležel b_lý papír.",["bílý","býlý"],"bílý","Barva bílý se píše s měkkým í."],
- ["V zimě napadl sn_h.",["snih","sníh"],"sníh","Správně píšeme sníh s dlouhým í."],
- ["Na výlet jsme vyrazili br_zy.",["brízy","brzy"],"brzy","Brzy patří mezi vyjmenovaná slova po Z."]
- ],
- capitals:[
- ["Pojedeme do ___ .",["brna","Brna"],"Brna","Názvy měst píšeme s velkým písmenem."],
- ["Kamarádka se jmenuje ___ .",["nikola","Nikola"],"Nikola","Jména osob píšeme s velkým písmenem."],
- ["Bydlíme v ___ republice.",["české","České"],"České","V názvu Česká republika píšeme České s velkým písmenem."],
- ["Na jaře kvetou ___ .",["tulipány","Tulipány"],"tulipány","Obecné názvy květin uprostřed věty píšeme s malým písmenem."],
- ["Můj pejsek se jmenuje ___ .",["alík","Alík"],"Alík","Jména zvířat píšeme s velkým písmenem."],
- ["V ___ jsme byli na výletě.",["pondělí","Pondělí"],"pondělí","Názvy dnů v týdnu píšeme s malým písmenem."]
- ],
- parts:[
- ["Kočka spí. Urči slovní druh slova „kočka“.",["podstatné jméno","sloveso","přídavné jméno"],"podstatné jméno","Kočka je název zvířete."],
- ["Malý pes štěká. Urči „malý“.",["příslovce","přídavné jméno","zájmeno"],"přídavné jméno","Malý vyjadřuje vlastnost."],
- ["Děti běží. Urči „běží“.",["sloveso","podstatné jméno","číslovka"],"sloveso","Běží vyjadřuje děj."],
- ["Polož knihu sem. Urči „sem“.",["předložka","příslovce","spojka"],"příslovce","Sem určuje místo."],
- ["Petr a Jana si hrají. Urči „a“.",["spojka","částice","citoslovce"],"spojka","Spojka a spojuje slova."],
- ["Tři motýli letí. Urči „tři“.",["číslovka","zájmeno","přídavné jméno"],"číslovka","Tři vyjadřuje počet."],
- ["Ona zpívá. Urči „ona“.",["zájmeno","podstatné jméno","sloveso"],"zájmeno","Ona zastupuje jméno osoby."],
- ["Jé, to je hezké! Urči „Jé“.",["citoslovce","částice","spojka"],"citoslovce","Jé vyjadřuje cit."],
- ["Ať už neprší! Urči „Ať“.",["částice","předložka","číslovka"],"částice","Ať vyjadřuje přání."],
- ["Kniha leží pod stolem. Urči „pod“.",["předložka","příslovce","spojka"],"předložka","Pod vyjadřuje vztah mezi slovy."]
- ],
- joke:[
- ["Co řekne ryba, když narazí do zdi?",["Au!","Dobrý den!","Mňau!"],"Au!","Ryba se praštila!"],
- ["Co dělá počítač, když je unavený?",["Jde si zdřímnout","Štěká","Plave"],"Jde si zdřímnout","I počítač potřebuje pauzu."],
- ["Jak se jmenuje medvěd, který rád počítá?",["Brumík kalkulačka","Pan Řidič","Mlsoun"],"Brumík kalkulačka","To je chytrý bručoun!"],
- ["Co řekne tužka gumě?",["Smaž to, prosím!","Uvař večeři!","Zazpívej!"],"Smaž to, prosím!","A teď se odemkne vtip."]
- ]
-};
-function practiceAnswers(){const s=sessions[activeStudent];if(!s.practice)s.practice={spelling:{},capitals:{},parts:{},joke:{}};return s.practice;}
-function renderPracticeSet(key,target){
- const root=document.getElementById(target);root.innerHTML="";const saved=practiceAnswers()[key]||{};
- practiceSets[key].forEach((q,i)=>{const row=document.createElement("div");row.className="item";const p=document.createElement("div");p.className="prompt";p.textContent=(i+1)+". "+q[0];row.append(p);const opts=document.createElement("div");opts.className="options";
- q[1].forEach(v=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=v;b.disabled=finished||saved[i]!==undefined;if(saved[i]===v)b.classList.add(v===q[2]?"correct":"wrong");if(!finished&&saved[i]===undefined)b.addEventListener("click",()=>{practiceAnswers()[key][i]=v;trackActivity();[...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===v)x.classList.add(v===q[2]?"correct":"wrong")});const fb=document.createElement("div");fb.className="feedback "+(v===q[2]?"good":"bad");fb.textContent=(v===q[2]?"✓ Správně! ":"✗ Správně je "+q[2]+". ")+q[3];row.append(fb);playGameSound(v===q[2]?"correct":"wrong");if(key==="joke")updateJokeResult();saveActive();});opts.append(b);});row.append(opts);
- if(saved[i]!==undefined){const fb=document.createElement("div");fb.className="feedback "+(saved[i]===q[2]?"good":"bad");fb.textContent=(saved[i]===q[2]?"✓ Správně! ":"✗ Správně je "+q[2]+". ")+q[3];row.append(fb);}root.append(row);});
-}
-function updateJokeResult(){const saved=practiceAnswers().joke||{},n=practiceSets.joke.filter((q,i)=>saved[i]===q[2]).length,done=practiceSets.joke.filter((q,i)=>saved[i]!==undefined).length;document.getElementById("jokeResult").innerHTML=done===4?"🎉 <strong>Vtip odhalen!</strong> ("+n+"/4 správně)<p>Proč ryba nikdy nepoužívá počítač?</p><p><strong>Protože se bojí, že chytí virusa… a dostane rýmičku ve vodě! 🐟</strong></p>":"🔒 Vtip se odemkne po zodpovězení všech 4 otázek. Zatím máš "+done+" ze 4 zodpovězených ("+n+" správně).";
-}
-function renderPractice(){renderPracticeSet("spelling","practiceSpelling");renderPracticeSet("capitals","practiceCapitals");renderPracticeSet("parts","practiceParts");renderPracticeSet("joke","practiceJoke");updateJokeResult();}
-let currentPage=1;
-function switchPage(d){currentPage=Math.max(1,Math.min(2,currentPage+d));document.getElementById("lesson1").hidden=currentPage!==1;document.getElementById("lesson2").hidden=currentPage!==2;document.getElementById("pageLabel").textContent="Cvičení "+currentPage+" ze 2";document.getElementById("pagePrev").disabled=currentPage===1;document.getElementById("pageNext").disabled=currentPage===2;window.scrollTo({top:0,behavior:"smooth"});}
 
 </script>
 <title>Nikol – Hravé učení</title>
@@ -423,6 +373,57 @@ function renderBonus(){
  });
 }
 function updateStars(){updateTimeBalance();const n=bonusQs.filter((q,i)=>bonusAnswers[i]===q.a).length;document.getElementById("starCount").textContent="⭐ "+n+" z 6 hvězdiček";document.getElementById("starProgress").style.width=(n/6*100)+"%";document.getElementById("forestMessage").textContent=n===6?"Hurá! Lesní slavnost může začít! 🎉":n>=5?"Skvělé! Zvířátka už chystají slavnost! 🦉":n>=3?"Jde ti to! Lesní kamarádi mají radost. 🌳":"Pokračuj, lesní kamarádi ti fandí! 🐿️";}
+const practiceSets={
+ spelling:[
+ ["V lese jsme zahlédli s_čka.",["sýčka","síčka"],"sýčka","Sýček je malá sova; píšeme tvrdé ý."],
+ ["Děti si hrály na hř_šti.",["hřišti","hřýšti"],"hřišti","Ve slově hřiště píšeme měkké i."],
+ ["Maminka koupila čerstvý s_r.",["sír","sýr"],"sýr","Sýr je vyjmenované slovo po S."],
+ ["Na nebi sv_tily hvězdy.",["svítily","svýtily"],"svítily","Sloveso svítit píšeme s měkkým í."],
+ ["Včely sb_raly nektar.",["sbýraly","sbíraly"],"sbíraly","Sloveso sbírat píšeme s měkkým í."],
+ ["Na stole ležel b_lý papír.",["bílý","býlý"],"bílý","Barva bílý se píše s měkkým í."],
+ ["V zimě napadl sn_h.",["snih","sníh"],"sníh","Správně píšeme sníh s dlouhým í."],
+ ["Na výlet jsme vyrazili br_zy.",["brízy","brzy"],"brzy","Brzy patří mezi vyjmenovaná slova po Z."]
+ ],
+ capitals:[
+ ["Pojedeme do ___ .",["brna","Brna"],"Brna","Názvy měst píšeme s velkým písmenem."],
+ ["Kamarádka se jmenuje ___ .",["nikola","Nikola"],"Nikola","Jména osob píšeme s velkým písmenem."],
+ ["Bydlíme v ___ republice.",["české","České"],"České","V názvu Česká republika píšeme České s velkým písmenem."],
+ ["Na jaře kvetou ___ .",["tulipány","Tulipány"],"tulipány","Obecné názvy květin uprostřed věty píšeme s malým písmenem."],
+ ["Můj pejsek se jmenuje ___ .",["alík","Alík"],"Alík","Jména zvířat píšeme s velkým písmenem."],
+ ["V ___ jsme byli na výletě.",["pondělí","Pondělí"],"pondělí","Názvy dnů v týdnu píšeme s malým písmenem."]
+ ],
+ parts:[
+ ["Kočka spí. Urči slovní druh slova „kočka“.",["podstatné jméno","sloveso","přídavné jméno"],"podstatné jméno","Kočka je název zvířete."],
+ ["Malý pes štěká. Urči „malý“.",["příslovce","přídavné jméno","zájmeno"],"přídavné jméno","Malý vyjadřuje vlastnost."],
+ ["Děti běží. Urči „běží“.",["sloveso","podstatné jméno","číslovka"],"sloveso","Běží vyjadřuje děj."],
+ ["Polož knihu sem. Urči „sem“.",["předložka","příslovce","spojka"],"příslovce","Sem určuje místo."],
+ ["Petr a Jana si hrají. Urči „a“.",["spojka","částice","citoslovce"],"spojka","Spojka a spojuje slova."],
+ ["Tři motýli letí. Urči „tři“.",["číslovka","zájmeno","přídavné jméno"],"číslovka","Tři vyjadřuje počet."],
+ ["Ona zpívá. Urči „ona“.",["zájmeno","podstatné jméno","sloveso"],"zájmeno","Ona zastupuje jméno osoby."],
+ ["Jé, to je hezké! Urči „Jé“.",["citoslovce","částice","spojka"],"citoslovce","Jé vyjadřuje cit."],
+ ["Ať už neprší! Urči „Ať“.",["částice","předložka","číslovka"],"částice","Ať vyjadřuje přání."],
+ ["Kniha leží pod stolem. Urči „pod“.",["předložka","příslovce","spojka"],"předložka","Pod vyjadřuje vztah mezi slovy."]
+ ],
+ joke:[
+ ["Co řekne ryba, když narazí do zdi?",["Au!","Dobrý den!","Mňau!"],"Au!","Ryba se praštila!"],
+ ["Co dělá počítač, když je unavený?",["Jde si zdřímnout","Štěká","Plave"],"Jde si zdřímnout","I počítač potřebuje pauzu."],
+ ["Jak se jmenuje medvěd, který rád počítá?",["Brumík kalkulačka","Pan Řidič","Mlsoun"],"Brumík kalkulačka","To je chytrý bručoun!"],
+ ["Co řekne tužka gumě?",["Smaž to, prosím!","Uvař večeři!","Zazpívej!"],"Smaž to, prosím!","A teď se odemkne vtip."]
+ ]
+};
+function practiceAnswers(){const s=sessions[activeStudent];if(!s.practice)s.practice={spelling:{},capitals:{},parts:{},joke:{}};return s.practice;}
+function renderPracticeSet(key,target){
+ const root=document.getElementById(target);root.innerHTML="";const saved=practiceAnswers()[key]||{};
+ practiceSets[key].forEach((q,i)=>{const row=document.createElement("div");row.className="item";const p=document.createElement("div");p.className="prompt";p.textContent=(i+1)+". "+q[0];row.append(p);const opts=document.createElement("div");opts.className="options";
+ q[1].forEach(v=>{const b=document.createElement("button");b.type="button";b.className="opt";b.textContent=v;b.disabled=finished||saved[i]!==undefined;if(saved[i]===v)b.classList.add(v===q[2]?"correct":"wrong");if(!finished&&saved[i]===undefined)b.addEventListener("click",()=>{practiceAnswers()[key][i]=v;trackActivity();[...opts.children].forEach(x=>{x.disabled=true;if(x.textContent===v)x.classList.add(v===q[2]?"correct":"wrong")});const fb=document.createElement("div");fb.className="feedback "+(v===q[2]?"good":"bad");fb.textContent=(v===q[2]?"✓ Správně! ":"✗ Správně je "+q[2]+". ")+q[3];row.append(fb);playGameSound(v===q[2]?"correct":"wrong");if(key==="joke")updateJokeResult();saveActive();});opts.append(b);});row.append(opts);
+ if(saved[i]!==undefined){const fb=document.createElement("div");fb.className="feedback "+(saved[i]===q[2]?"good":"bad");fb.textContent=(saved[i]===q[2]?"✓ Správně! ":"✗ Správně je "+q[2]+". ")+q[3];row.append(fb);}root.append(row);});
+}
+function updateJokeResult(){const saved=practiceAnswers().joke||{},n=practiceSets.joke.filter((q,i)=>saved[i]===q[2]).length,done=practiceSets.joke.filter((q,i)=>saved[i]!==undefined).length;document.getElementById("jokeResult").innerHTML=done===4?"🎉 <strong>Vtip odhalen!</strong> ("+n+"/4 správně)<p>Proč ryba nikdy nepoužívá počítač?</p><p><strong>Protože se bojí, že chytí virusa… a dostane rýmičku ve vodě! 🐟</strong></p>":"🔒 Vtip se odemkne po zodpovězení všech 4 otázek. Zatím máš "+done+" ze 4 zodpovězených ("+n+" správně).";
+}
+function renderPractice(){renderPracticeSet("spelling","practiceSpelling");renderPracticeSet("capitals","practiceCapitals");renderPracticeSet("parts","practiceParts");renderPracticeSet("joke","practiceJoke");updateJokeResult();}
+let currentPage=1;
+function switchPage(d){currentPage=Math.max(1,Math.min(2,currentPage+d));document.getElementById("lesson1").hidden=currentPage!==1;document.getElementById("lesson2").hidden=currentPage!==2;document.getElementById("pageLabel").textContent="Cvičení "+currentPage+" ze 2";document.getElementById("pagePrev").disabled=currentPage===1;document.getElementById("pageNext").disabled=currentPage===2;window.scrollTo({top:0,behavior:"smooth"});}
+
 renderChoice("q1","q1");renderChoice("q2","q2");renderChoice("q4","q4");renderChoice("q5","q5");renderBonus();renderPractice();updatePlayerLocks();loadStudent("Nikol").catch(e=>{console.error(e);setSyncStatus("Nepodařilo se připojit k úložišti.",true);});
 document.getElementById("written").addEventListener("change",e=>{written=e.target.checked;sessions[activeStudent].written=written;saveActive();});
 document.getElementById("pagePrev").addEventListener("click",()=>switchPage(-1));
